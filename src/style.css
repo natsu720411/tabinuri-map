@@ -1182,3 +1182,49 @@
   .quick-check-next-actions > span { width:100%; }
   .quick-check-next-actions button { width:100%; }
 }
+
+
+/* Journey-first home redesign: purposeful navigation before the interactive map. */
+.intro { max-width: 980px; margin-inline: auto; }
+.intro-choice-heading { margin: 26px 0 0; color: #365947; font-size: 15px; font-weight: 800; }
+.intro .intro-actions { max-width: 800px; gap: 16px; margin-top: 12px; }
+.intro .intro-actions > button { position: relative; min-width: 0; min-height: 130px; padding: 22px 24px; border-radius: 19px; align-items: flex-start; text-align: left; gap: 8px; transition: transform .18s ease, box-shadow .18s ease; }
+.intro .intro-actions > button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px #31422a1b; }
+.intro .intro-actions > button:focus-visible { outline: 3px solid #217453; outline-offset: 4px; }
+.intro .intro-actions > button > span { font-size: 10px; letter-spacing: .14em; }
+.intro .intro-actions > button > strong { font-size: clamp(16px, 2vw, 20px); line-height: 1.45; }
+.intro .intro-actions > button > small { font-size: 12px; line-height: 1.6; opacity: .86; }
+.intro-fast-links { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: center; margin: 17px 0 0; }
+.intro-fast-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 7px 2px; color: #365947; font-size: 13px; font-weight: 700; text-underline-offset: 4px; }
+.intro-fast-links a:hover { color: #214b30; }
+.intro-returning { margin: 12px 0 0; font-size: 13px; color: #365947; }
+.intro-returning a { color: #356449; margin-left: 8px; text-underline-offset: 4px; }
+.home-start-guide-next > p { margin: 10px 0; color: #596e5e; font-size: 14px; line-height: 1.8; }
+.home-start-checklist { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: #527f61; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.home-start-checklist:hover { background: #427859; }
+.home-journeys { background: #f5f8f3; }
+.home-journey-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.home-journey-card { display: flex; flex-direction: column; min-width: 0; padding: 22px; border: 1px solid #dfe7dc; border-radius: 17px; background: #fff; }
+.home-journey-card h3 { margin: 6px 0 12px; font-size: 18px; line-height: 1.5; }
+.home-journey-card ol { margin: 0 0 20px; padding: 0 0 0 20px; }
+.home-journey-card li { padding: 4px 0 7px; line-height: 1.6; }
+.home-journey-card li strong { display: block; color: #34513d; font-size: 14px; }
+.home-journey-card li span { display: block; font-size: 12px; color: #637568; }
+.home-journey-cta { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-height: 44px; margin-top: auto; padding: 10px 18px; border: 0; border-radius: 11px; background: #527f61; color: #fff !important; font: inherit; font-size: 13px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.home-journey-cta:hover { background: #427859; }
+.home-journey-support { font-size: 12px; }
+@media (max-width: 600px) {
+  .intro-choice-heading { margin-top: 20px; }
+  .intro .intro-actions { grid-template-columns: 1fr; gap: 10px; }
+  .intro .intro-actions > button { min-height: 106px; padding: 17px 19px; gap: 4px; }
+  .intro .intro-actions > button > strong { font-size: 17px; }
+  .intro-fast-links { flex-direction: column; gap: 0; }
+  .intro-fast-links a { justify-content: center; font-size: 12px; }
+  .home-journey-grid { grid-template-columns: 1fr; gap: 12px; }
+  .home-journey-card { padding: 17px; }
+  .home-journey-cta { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro .intro-actions > button { transition: none; }
+  .intro .intro-actions > button:hover { transform: none; }
+}

@@ -796,24 +796,20 @@ function App({ initialPlanId }) {
 </nav>
 {view === "plans" ? <TripPlans onImport={importTrip} onOpenMemory={setSelectedId} initialPlanId={requestedPlanId} onInitialPlanOpened={() => setRequestedPlanId(null)} initialTravelMode={requestedTravelMode} onInitialTravelModeOpened={() => setRequestedTravelMode(false)} initialPrefectureId={requestedPrefectureId} initialPrefecturePlaces={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitPlaces || "" : ""} initialPrefectureReason={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitReason || "" : ""} onInitialPrefectureOpened={() => setRequestedPrefectureId(null)} /> : view === "backup" ? <DataBackup onRestored={() => { setVisits(readVisits()); setView("map"); }} /> : view === "year" ? <YearTable visits={visits} onSelect={setSelectedId} /> : view === "ranking" ? <Ranking visits={visits} onSelect={setSelectedId} /> : view === "timeline" ? <Timeline visits={visits} onSelect={setSelectedId} /> : view === "want" ? <WantList visits={visits} onSelect={setSelectedId} onPlan={id => { trackEvent("want_list_plan_start", { source: "want_list" }); setRequestedPrefectureId(id); setView("plans"); }} /> : view === "memories" ? <MemoriesList visits={visits} onSelect={(id) => { if (id === null) setView("map"); else setSelectedId(id); }} /> : <>
 <section className="intro" aria-labelledby="home-title">
-  <p className="eyebrow">
-    <span /> YOUR TRAVEL, YOUR COLORS
-  </p>
+  <p className="eyebrow"><span /> TABIZUCHO · YOUR TRAVEL COMPANION</p>
   <h1 id="home-title">
     旅行の計画も、
     <wbr />
     <span>日本地図の旅の記録も。</span>
   </h1>
-  <p className="intro-copy">
-    行った都道府県を地図で色分けし、写真や思い出を保存。
-    <br />
-    これからの旅行は、日程を組んで旅のしおりに。
-  </p>
-  <p className="intro-free">無料・会員登録なしですぐ使えます</p>
-  <div className="intro-actions" aria-label="旅図帳をはじめる">
+  <p className="intro-copy">これから行く場所を計画して、行った県や写真・思い出を地図に残す。<br />旅の前も、旅の後も。ひとつの無料Webアプリで。</p>
+  <p className="intro-free">会員登録なし・スマホでもPCでも使えます</p>
+  <p className="intro-choice-heading">何から始めますか？</p>
+  <div className="intro-actions" aria-label="目的から始める">
     <button type="button" className="intro-primary" onClick={() => { trackEvent("home_plan_cta", { source: "hero" }); setView("plans"); }}>
-      <span>これから旅行する</span>
-      <strong>旅の計画を作る</strong>
+      <span>PLAN YOUR TRIP</span>
+      <strong>これからの旅を計画する</strong>
+      <small>行き先・日程・旅のしおり</small>
     </button>
     <button type="button" className="intro-secondary" onClick={() => {
       setQuickCheckMode(true);
@@ -825,13 +821,18 @@ function App({ initialPlanId }) {
         heading.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       });
     }}>
-      <span>行った県をまとめて登録</span>
-      <strong>日本地図をチェックする</strong>
+      <span>RECORD YOUR TRIP</span>
+      <strong>日本地図に旅を残す</strong>
+      <small>行った県・写真・思い出</small>
     </button>
   </div>
+  <div className="intro-fast-links" aria-label="ほかの始め方">
+    <a href="/prefecture-check.html">47都道府県を一覧でチェックする</a>
+    <a href="/how-to-use.html">初めての方へ・使い方を見る</a>
+  </div>
+  {count > 0 && <p className="intro-returning">すでに <strong>{count}県</strong> の訪問記録があります。<a href="#map-heading">旅の地図の続きを見る</a></p>}
   {installPrompt && <button type="button" className="home-install-button" onClick={installApp}>
-    <span aria-hidden="true">＋</span>
-    ホーム画面に追加してすぐ開く
+    <span aria-hidden="true">＋</span> ホーム画面に追加してすぐ開く
   </button>}
 </section>
 {backupRecommended && <section className="backup-reminder" aria-labelledby="backup-reminder-title">
@@ -856,17 +857,6 @@ function App({ initialPlanId }) {
       block: "start"
     }));
   }}>自分も行った県をチェック</button>
-</section>}
-{firstUse && <section className="home-start-guide" aria-labelledby="home-start-guide-title">
-  <div className="home-start-guide-heading">
-    <div><p className="section-kicker">START HERE</p><h2 id="home-start-guide-title">旅図帳は3ステップで使えます</h2></div>
-    <a href="/how-to-use.html">詳しい使い方</a>
-  </div>
-  <ol>
-    <li><span>1</span><div><strong>まず地図を塗ってみる</strong><p>行った県をタップするだけで、すぐ自分の旅マップを作れます。</p></div></li>
-    <li><span>2</span><div><strong>旅行中に記録する</strong><p>チェックイン、写真、ひとことを旅ログに残せます。</p></div></li>
-    <li><span>3</span><div><strong>思い出として保存</strong><p>旅行終了後、日本地図と旅のまとめで振り返れます。</p></div></li>
-  </ol>
 </section>}
 {nextTrip && <section className="next-trip-card" aria-labelledby="next-trip-title">
   <div className="next-trip-copy">
@@ -958,23 +948,6 @@ function App({ initialPlanId }) {
     <button type="button" onClick={() => { trackEvent("home_memory_finish_open", { source: "home_prompt" }); setSelectedId(item.id); }}>思い出を仕上げる</button>
   </article>)}</div>
 </section>}
-
-<section className="home-record-stats" aria-label="旅図帳に保存した記録">
-  <div><strong>{count}</strong><span>訪問県</span></div>
-  <div><strong>{homePhotoCount}</strong><span>写真</span></div>
-  <div><strong>{travelLogCount}</strong><span>旅ログ</span></div>
-  <div><strong>{wantToVisitIds.length}</strong><span>行きたい県</span></div>
-</section>
-
-<section className="home-share-card" aria-labelledby="home-share-title">
-  <div>
-    <p className="section-kicker">SHARE TABIZUCHO</p>
-    <h2 id="home-share-title">旅行好きの友達にも旅図帳を紹介</h2>
-    <p>個人の旅行記録は共有せず、旅図帳のトップページだけを送ります。</p>
-  </div>
-  <button type="button" onClick={shareSite}>旅図帳を友達に送る</button>
-  {shareSiteMessage && <p className="home-share-message" role="status">{shareSiteMessage}</p>}
-</section>
 
 {hasThisYearActivity && <section className="home-period-stats" aria-labelledby="home-period-stats-title">
   <div className="home-period-heading">
@@ -1142,6 +1115,31 @@ function App({ initialPlanId }) {
   <span>{quickCheckUndo.name}を{quickCheckUndo.previousVisited ? "未訪問" : "訪問済み"}に変更しました。</span>
   <button type="button" onClick={undoQuickCheck}>元に戻す</button>
 </div>}
+{firstUse && <section className="home-start-guide home-start-guide-next" aria-labelledby="home-start-guide-title">
+  <div className="home-start-guide-heading">
+    <div><p className="section-kicker">START HERE</p><h2 id="home-start-guide-title">まずは1つ、行った県を登録してみよう</h2></div>
+    <a href="/how-to-use.html">詳しい使い方</a>
+  </div>
+  <p>地図の県をタップすると訪問済みを記録できます。地図が押しにくい場合は、47都道府県を一覧から選んでチェックする方法もあります。</p>
+  <a className="home-start-checklist" href="/prefecture-check.html">47都道府県チェックリストを開く</a>
+</section>}
+<section className="home-record-stats" aria-label="旅図帳に保存した記録">
+  <div><strong>{count}</strong><span>訪問県</span></div>
+  <div><strong>{homePhotoCount}</strong><span>写真</span></div>
+  <div><strong>{travelLogCount}</strong><span>旅ログ</span></div>
+  <div><strong>{wantToVisitIds.length}</strong><span>行きたい県</span></div>
+</section>
+
+<section className="home-share-card" aria-labelledby="home-share-title">
+  <div>
+    <p className="section-kicker">SHARE TABIZUCHO</p>
+    <h2 id="home-share-title">旅行好きの友達にも旅図帳を紹介</h2>
+    <p>個人の旅行記録は共有せず、旅図帳のトップページだけを送ります。</p>
+  </div>
+  <button type="button" onClick={shareSite}>旅図帳を友達に送る</button>
+  {shareSiteMessage && <p className="home-share-message" role="status">{shareSiteMessage}</p>}
+</section>
+
 <section className="memory-note" aria-labelledby="memory-title">
   <span className="memory-icons">
     <Icon name="camera" />
@@ -1213,25 +1211,33 @@ function App({ initialPlanId }) {
     <div className="home-feature"><h3>旅を振り返る</h3><p>旅行年表・タイムライン・ランキング・日本地図で振り返れます。旅マップを画像や文章で共有することもできます。</p></div>
   </div>
 </section>
-<section className="home-guide" aria-labelledby="home-steps-title">
-  <h2 id="home-steps-title">使い方は3ステップ</h2>
-  <ol className="home-steps">
-    <li><span className="section-kicker">STEP 1</span><h3>旅の計画を作る</h3><p>「旅の計画」から行き先や日程を入力します。自分で予定を追加するほか、「AIで旅程を作る」で提案を受け取り、確認して保存できます。</p></li>
-    <li><span className="section-kicker">STEP 2</span><h3>しおりを共有して旅を楽しむ</h3><p>旅のしおりはLINEやURLで共有できます。友達から届いたしおりを自分の計画にコピーして編集することもできます。</p></li>
-    <li><span className="section-kicker">STEP 3</span><h3>旅行後は思い出を日本地図へ</h3><p>旅行が終わったら「この旅行を旅図帳に保存」。訪問した県を地図に残し、写真や食べたもの、思い出を追加して振り返れます。</p></li>
-  </ol>
-  <p className="trip-storage-note">過去の旅行を記録するだけでも利用できます。日本地図から都道府県を選んで、直接思い出を追加できます。</p>
-  <div className="home-guide-actions">
-    <button type="button" className="home-map-cta" onClick={() => setView("plans")}>旅の計画を作る</button>
-    <a href="#map-heading" onClick={(event) => {
-      const heading = document.getElementById("map-heading");
-      if (!heading) return;
-      event.preventDefault();
-      heading.focus({ preventScroll: true });
-      heading.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
-    }}>過去の旅を日本地図に記録する</a>
-    <a href="/how-to-use.html">詳しい使い方を見る</a>
+<section className="home-guide home-journeys" aria-labelledby="home-steps-title">
+  <p className="section-kicker">TWO WAYS TO START</p>
+  <h2 id="home-steps-title">目的別・旅図帳の2つの使い方</h2>
+  <p>旅行をすでに終えた人も、これから旅行する人も、自分の目的から始められます。</p>
+  <div className="home-journey-grid">
+    <article className="home-journey-card" aria-labelledby="past-trips-title">
+      <p className="section-kicker">記録したい人へ</p>
+      <h3 id="past-trips-title">これまでの旅を日本地図に残す</h3>
+      <ol>
+        <li><strong>行った県を選ぶ</strong><span>47都道府県から訪問済みをチェックして自動保存。</span></li>
+        <li><strong>訪問日・写真・思い出を追加</strong><span>日本地図で県を開き、あとから詳しい記録を残せます。</span></li>
+        <li><strong>旅の地図を見返す</strong><span>訪問県数や地方別の進捗を確認できます。</span></li>
+      </ol>
+      <a className="home-journey-cta" href="/prefecture-check.html">都道府県チェックを始める</a>
+    </article>
+    <article className="home-journey-card" aria-labelledby="future-trips-title">
+      <p className="section-kicker">計画したい人へ</p>
+      <h3 id="future-trips-title">これからの旅のしおりを作る</h3>
+      <ol>
+        <li><strong>行き先と日程を決める</strong><span>手動でもAIの提案からでも旅行計画を作れます。</span></li>
+        <li><strong>しおりを友達と共有</strong><span>日ごとの予定をまとめ、LINEやURLで共有できます。</span></li>
+        <li><strong>旅が終わったら保存</strong><span>行った都道府県と旅ログを思い出として残せます。</span></li>
+      </ol>
+      <button type="button" className="home-journey-cta" onClick={() => { trackEvent("home_plan_cta", { source: "journey" }); setView("plans"); }}>旅行計画を作る</button>
+    </article>
   </div>
+  <p className="home-journey-support">データは利用中のブラウザに保存されます。端末変更前には「データ管理」からバックアップしてください。<a href="/how-to-use.html">詳しい使い方はこちら</a></p>
 </section>
 <section className="home-guide home-discover" aria-labelledby="home-discover-title">
   <p className="section-kicker">DISCOVER</p>
@@ -1239,7 +1245,7 @@ function App({ initialPlanId }) {
   <p>旅図帳では、日本地図で訪問県をチェックするだけでも、写真や旅ログまで残す使い方でも始められます。</p>
   <div className="home-discover-grid">
     <a href="/japan-map.html"><strong>行った県を日本地図で塗りつぶす</strong><span>行ったことのある都道府県を色分けして旅行記録を振り返る</span></a>
-    <a href="/prefecture-check.html"><strong>47都道府県チェックリスト</strong><span>行った都道府県・未訪問・行きたい県を整理する</span></a>
+    <a href="/prefecture-check.html"><strong>47都道府県を直接チェックする</strong><span>行った県を一覧から選んで保存。訪問県数や達成率もすぐ確認</span></a>
     <a href="/travel-record.html"><strong>旅行の思い出を写真付きで残す</strong><span>訪問日・写真・食べたもの・旅のメモを記録する</span></a>
     <a href="/travel-itinerary.html"><strong>旅のしおりを作って共有する</strong><span>日程・時間・場所をまとめてLINEやURLで共有する</span></a>
     <a href="/ai-trip-planner.html"><strong>AIで旅行計画を作る</strong><span>行き先・日程・予算から旅行スケジュールを考える</span></a>
