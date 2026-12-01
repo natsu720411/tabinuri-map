@@ -140,6 +140,12 @@
       .checklist-status { padding: 10px 12px; border-radius: 10px; background: #edf4ee; font-size: 14px; }
       .checklist-error { background: #fff1ed; color: #8c3322; }
       .checklist-note { color: #536a5b; font-size: 14px; }
+      .region-jumps { margin: 18px 0 12px; }
+      .region-jumps > span { display: block; color: #476351; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+      .region-jump-links { display: flex; flex-wrap: wrap; gap: 8px; }
+      .region-jump-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px; border: 1px solid #ceddcf; border-radius: 999px; background: #f4f9f3; color: #356449; font-size: 12px; font-weight: 700; text-decoration: none; }
+      .region-jump-links a:hover { border-color: #8db69c; background: #e8f3e8; }
+      .check-region h3 { scroll-margin-top: 20px; }
       .check-items { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
       .check-items li { margin: 0; }
       .check-item { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 9px; border: 1px solid #dce7da; border-radius: 9px; background: #fff; cursor: pointer; color: #293f36; font-size: 14px; }
@@ -173,6 +179,18 @@
             <progress id="visited-progress" max="47" value="0" aria-label="47都道府県の訪問達成率"></progress>
           </div>
           <p id="checklist-status" class="checklist-status" role="status" aria-live="polite" aria-atomic="true">保存データを読み込んでいます。</p>
+          <nav class="region-jumps" aria-label="地方へ移動">
+            <span>地方を選んでジャンプ</span>
+            <div class="region-jump-links">
+              <a href="#region-title-1">北海道・東北</a>
+              <a href="#region-title-2">関東</a>
+              <a href="#region-title-3">中部</a>
+              <a href="#region-title-4">近畿</a>
+              <a href="#region-title-5">中国</a>
+              <a href="#region-title-6">四国</a>
+              <a href="#region-title-7">九州・沖縄</a>
+            </div>
+          </nav>
           <fieldset id="prefecture-fields" class="prefecture-fields" disabled>
             <legend>訪問した都道府県をチェック</legend>
             <div class="prefecture-groups">

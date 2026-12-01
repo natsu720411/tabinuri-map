@@ -1228,3 +1228,13 @@
   .intro .intro-actions > button { transition: none; }
   .intro .intro-actions > button:hover { transform: none; }
 }
+
+/* Skip painting informational panels far below the interactive travel map until needed. */
+@supports (content-visibility: auto) {
+  .home-guide.home-discover,
+  .home-guide.home-journeys,
+  .home-guide.home-faq {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+  }
+}
