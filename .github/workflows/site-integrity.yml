@@ -1,0 +1,72 @@
+name: App integrity and mobile SEO checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tabizucho-integrity-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Regression tests and production build
+        run: npm run build
+  mobile-smoke:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Prepare headless Chrome
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Build static app
+        run: npm run build
+      - name: Mobile browser smoke test
+        run: |
+          (npx vite preview --host 127.0.0.1 --port 4173 > /tmp/tabizucho-preview.log 2>&1 &)
+          node scripts/mobile-smoke.mjs
+      - name: Save browser screenshots (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-smoke-failure
+          path: /tmp/tabizucho-mobile-failure.png
+          if-no-files-found: ignore
+  pagespeed:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Mobile and desktop performance reports
+        run: node scripts/pagespeed-audit.mjs
+        env:
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+      - name: Production technical SEO inspection
+        run: node scripts/check-seo-pages.mjs

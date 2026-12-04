@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { TRIP_PLANS_KEY } from "./tripPlans.js";
 import { trackEvent } from "./analytics.js";
 import { photoBackupFields, validateBackupStructure } from "./backupPhotoFields.mjs";
+import { restoreBackupSafely } from "./restoreBackup.mjs";
 import "./dataBackup.css";
 
 const MEMORIES_KEY = "tabinuri.prefectureMemories.v1";
@@ -126,9 +127,7 @@ export default function DataBackup({ onRestored }) {
       return;
     }
     setBusy(true); setError(""); setMessage("バックアップを復元しています…");
-    let previousPhotos = null;
-    const previousMemories = localStorage.getItem(MEMORIES_KEY);
-    const previousPlans = localStorage.getItem(TRIP_PLANS_KEY);
+    let restored = false;
     try {
       const imported = JSON.parse(await file.text());
       const overview = validateBackupStructure(imported, BACKUP_VERSION);
@@ -145,31 +144,21 @@ export default function DataBackup({ onRestored }) {
       }
 
       // Validate everything first. IndexedDB replacement is one transaction, then localStorage is updated.
-      previousPhotos = await getAllPhotos();
-      await replacePhotos(photos);
-      try {
-        localStorage.setItem(MEMORIES_KEY, JSON.stringify(imported.memories));
-        localStorage.setItem(TRIP_PLANS_KEY, JSON.stringify(imported.tripPlans));
-      } catch (storageError) {
-        await replacePhotos(previousPhotos);
-        throw storageError;
-      }
-
+      await restoreBackupSafely({
+        photos, memories: imported.memories, tripPlans: imported.tripPlans,
+        storage: localStorage, photosKey: MEMORIES_KEY, plansKey: TRIP_PLANS_KEY,
+        readPhotos: getAllPhotos, writePhotos: replacePhotos,
+      });
+      restored = true;
       setMessage(`復元しました（写真 ${photos.length}枚）。旅図帳のデータを読み直しました。`);
       trackEvent("data_backup_restored", { result: "success" });
-      onRestored?.();
     } catch {
-      try {
-        if (previousMemories === null) localStorage.removeItem(MEMORIES_KEY);
-        else localStorage.setItem(MEMORIES_KEY, previousMemories);
-        if (previousPlans === null) localStorage.removeItem(TRIP_PLANS_KEY);
-        else localStorage.setItem(TRIP_PLANS_KEY, previousPlans);
-      } catch {}
-      setError("このファイルは旅図帳のバックアップとして読み込めないか、復元に失敗しました。元の記録を保護したまま処理を中止しました。");
+      setError("このファイルは旅図帳のバックアップとして読み込めないか、復元に失敗しました。保存済みのデータは可能な限り元に戻しています。");
       setMessage("");
     } finally {
       setBusy(false);
     }
+    if (restored) onRestored?.();
   }
 
   return <section className="data-backup" aria-labelledby="data-backup-title">

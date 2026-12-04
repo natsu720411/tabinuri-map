@@ -1,54 +1,70 @@
-const CACHE_NAME = "tabizucho-offline-v1";
+const CACHE_NAME = "tabizucho-offline-v2";
+const CACHE_PREFIX = "tabizucho-offline-";
+const CORE_FILES = ["/", "/offline.html", "/site.webmanifest", "/favicon.png", "/favicon-48.png"];
 
-async function cacheAppShell() {
+function cacheable(request) {
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      url.pathname.startsWith("/api/") || url.searchParams.has("shared-trip")) return false;
+  // A copied itinerary may embed private trip details in the URL; never persist query URLs.
+  if (request.mode === "navigate" && url.search) return false;
+  return true;
+}
+
+async function populateCache() {
   const cache = await caches.open(CACHE_NAME);
-  const core = ["/", "/site.webmanifest", "/favicon.png", "/favicon-48.png"];
-  await Promise.allSettled(core.map(path => cache.add(path)));
-
+  await Promise.allSettled(CORE_FILES.map(path => cache.add(path)));
   try {
     const response = await fetch("/", { cache: "reload" });
-    if (response.ok) {
-      const html = await response.clone().text();
-      await cache.put("/", response);
-      const assets = [...html.matchAll(/(?:src|href)=["'](\/assets\/[^"'?#]+)["']/g)].map(match => match[1]);
-      await Promise.allSettled([...new Set(assets)].map(path => cache.add(path)));
-    }
+    if (!response.ok) return;
+    await cache.put("/", response.clone());
+    const html = await response.text();
+    const assets = [...html.matchAll(/(?:src|href)=["'](\/assets\/[^"'?#]+)["']/g)].map(match => match[1]);
+    await Promise.allSettled([...new Set(assets)].map(path => cache.add(path)));
   } catch {}
 }
 
 self.addEventListener("install", event => {
-  event.waitUntil(cacheAppShell().then(() => self.skipWaiting()));
+  event.waitUntil(populateCache().then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
-
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
+  // Never intercept shared-trip links (their URLs can contain private itinerary details).
+  if (url.searchParams.has("shared-trip")) return;
+
   event.respondWith(
-    fetch(request)
-      .then(async response => {
-        if (response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(request, response.clone()).catch(() => {});
+    fetch(request).then(async response => {
+      if (response.ok && cacheable(request)) {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    }).catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (request.mode === "navigate") {
+        if (url.pathname === "/" && !url.search) {
+          const home = await caches.match("/");
+          if (home) return home;
         }
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        if (request.mode === "navigate") return caches.match("/");
-        return Response.error();
-      })
+        const offline = await caches.match("/offline.html");
+        if (offline) return offline;
+        return new Response("オフラインです。通信が回復してから再度お試しください。", {
+          status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+      return Response.error();
+    })
   );
 });

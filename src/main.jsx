@@ -1,6 +1,7 @@
 import { loadPlans, todayLocal } from "./tripPlans.js";
 import { importedIds, mergeTripMemory, normalizeTravelLogs } from "./tripMemory.js";
 import { getTravelAchievement } from "./achievement.js";
+import { VISIT_GOALS, VISIT_GOAL_KEY, goalProgress, suggestDestinations } from "./travelGoals.mjs";
 import ShareTravel from "./ShareTravel.jsx";
 import TravelLogShare from "./TravelLogShare.jsx";
 import TravelSummary from "./TravelSummary.jsx";
@@ -77,8 +78,8 @@ const REGIONS = [
   ["北海道", [1]],
   ["東北", [2, 3, 4, 5, 6, 7]],
   ["関東", [8, 9, 10, 11, 12, 13, 14]],
-  ["中部", [15, 16, 17, 18, 19, 20, 21, 22, 23, 24]],
-  ["近畿", [25, 26, 27, 28, 29, 30]],
+  ["中部", [15, 16, 17, 18, 19, 20, 21, 22, 23]],
+  ["近畿", [24, 25, 26, 27, 28, 29, 30]],
   ["中国", [31, 32, 33, 34, 35]],
   ["四国", [36, 37, 38, 39]],
   ["九州・沖縄", [40, 41, 42, 43, 44, 45, 46, 47]],
@@ -513,11 +514,31 @@ function App({ initialPlanId }) {
   const [shareSiteMessage, setShareSiteMessage] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [view, setView] = useState(initialPlanId || requestedStart === "plan" ? "plans" : "map");
+  const [visitGoal, setVisitGoal] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(VISIT_GOAL_KEY));
+      return VISIT_GOALS.includes(saved) ? saved : 47;
+    } catch { return 47; }
+  });
+  const [goalStorageError, setGoalStorageError] = useState("");
+  function changeVisitGoal(event) {
+    const next = Number(event.target.value);
+    if (!VISIT_GOALS.includes(next)) return;
+    setVisitGoal(next);
+    try {
+      localStorage.setItem(VISIT_GOAL_KEY, String(next));
+      setGoalStorageError("");
+    } catch {
+      setGoalStorageError("このブラウザでは目標を保存できません。画面を閉じると初期値に戻る場合があります。");
+    }
+  }
   const visited = prefectures.filter(({ id }) => visits.records[id]?.visited).map(({ id }) => id);
   const count = visited.length;
   const wantToVisitIds = prefectures.filter(({ id }) => visits.records[id]?.wantToVisit && !visits.records[id]?.visited).map(({ id }) => id);
   const { percent, title: travelTitle } = getTravelAchievement(count);
   const completedRegions = REGIONS.filter(([, ids]) => ids.every(id => visited.includes(id)));
+  const goal = goalProgress(count, visitGoal);
+  const nextDestinations = suggestDestinations(prefectures, visited, REGIONS, wantToVisitIds, 3);
   const today = todayLocal();
   const allPlans = loadPlans().plans;
   const lastBackupAt = localStorage.getItem("tabizucho_last_backup_at") || "";
@@ -1126,12 +1147,50 @@ function App({ initialPlanId }) {
   <span>{quickCheckUndo.name}を{quickCheckUndo.previousVisited ? "未訪問" : "訪問済み"}に変更しました。</span>
   <button type="button" onClick={undoQuickCheck}>元に戻す</button>
 </div>}
+<section className="travel-goal-zone" aria-labelledby="travel-goal-title">
+  <div className="travel-goal-heading">
+    <div>
+      <p className="section-kicker">YOUR NEXT MILESTONE</p>
+      <h2 id="travel-goal-title">次の旅行目標を決めよう</h2>
+    </div>
+    <label className="travel-goal-select">目標訪問県数
+      <select value={visitGoal} onChange={changeVisitGoal} aria-label="目標にする訪問県数">
+        {VISIT_GOALS.map(number => <option value={number} key={number}>{number}県</option>)}
+      </select>
+    </label>
+  </div>
+  <p className="travel-goal-message" role="status">{goal.achieved ? `目標の${goal.target}県を達成しました！ 次の目標に挑戦できます。` : `目標の${goal.target}県まで、あと${goal.remaining}県です。`}</p>
+  <progress value={Math.min(goal.current, goal.target)} max={goal.target} aria-label={`設定した目標 ${goal.target}県の達成率 ${goal.percent}%`} />
+  <p className="travel-goal-rate">目標達成率 {goal.percent}%（現在 {count} / 47県）</p>
+  {goalStorageError && <p className="travel-goal-error" role="alert">{goalStorageError}</p>}
+  <div className="travel-destinations">
+    <h3>未訪問の県から、次の旅行先を探す</h3>
+    <p>登録した訪問県・「行きたい」県を使い、未訪問の候補を表示します。観光スポットの自動推薦ではありません。</p>
+    {nextDestinations.length ? <ul>
+      {nextDestinations.map(candidate => <li key={candidate.id}>
+        <div>
+          <strong>{candidate.name}{candidate.wanted && <span className="wanted-tip">行きたい県</span>}</strong>
+          <span>{candidate.region} / {candidate.remainingInRegion === 1 ? "あと1県で地方を制覇" : `この地方はあと${candidate.remainingInRegion}県`}</span>
+        </div>
+        <button type="button" onClick={() => {
+          trackEvent("suggested_prefecture_plan_open", { source: "home" });
+          setRequestedPrefectureId(candidate.id);
+          setView("plans");
+        }} aria-label={`${candidate.name}の旅行計画を作る`}>旅を計画</button>
+      </li>)}
+    </ul> : <p className="travel-goal-complete">すべての都道府県を訪問済みです。全国制覇おめでとうございます！</p>}
+  </div>
+</section>
 {firstUse && <section className="home-start-guide home-start-guide-next" aria-labelledby="home-start-guide-title">
   <div className="home-start-guide-heading">
     <div><p className="section-kicker">START HERE</p><h2 id="home-start-guide-title">まずは1つ、行った県を登録してみよう</h2></div>
     <a href="/how-to-use.html">詳しい使い方</a>
   </div>
-  <p>地図の県をタップすると訪問済みを記録できます。地図が押しにくい場合は、47都道府県を一覧から選んでチェックする方法もあります。</p>
+  <ol className="home-onboarding-steps">
+    <li><strong>1. 行った県を選ぶ</strong><span>地図をタップ、または一覧からチェックします。</span></li>
+    <li><strong>2. 思い出を残す</strong><span>県を開き、写真や訪問日・旅のメモを記録します。</span></li>
+    <li><strong>3. 記録を守る</strong><span>データ管理からバックアップを保存します。別端末への自動同期はありません。</span></li>
+  </ol>
   <a className="home-start-checklist" href="/prefecture-check.html">47都道府県チェックリストを開く</a>
 </section>}
 <section className="home-record-stats" aria-label="旅図帳に保存した記録">
