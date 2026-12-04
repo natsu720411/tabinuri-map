@@ -1273,3 +1273,15 @@
   .travel-destinations li { padding: 11px; }
   .home-onboarding-steps { grid-template-columns: 1fr; gap: 8px; }
 }
+
+.achievement-share { margin:16px 0 24px; display:grid; gap:10px; }
+.achievement-card-preview { display:grid; gap:9px; background:linear-gradient(120deg,#214b3b,#568c64); color:#fff; border-radius:17px; padding:21px 24px; max-width:550px; }
+.achievement-card-preview>span:first-child{font-size:12px;letter-spacing:.08em}
+.achievement-card-preview>strong{font-size:40px;line-height:1.1}
+.achievement-card-preview>strong small{font-size:17px;font-weight:500}
+.achievement-card-preview>span:last-child{font-size:14px}
+.achievement-share-actions{display:flex;flex-wrap:wrap;gap:10px}
+.achievement-share-actions button{min-height:44px;padding:9px 17px;border-radius:10px;background:#527f61;color:#fff;border:1px solid #527f61;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.achievement-share-actions .achievement-share-secondary{background:#fff;color:#31543d}
+.achievement-share p[role=status]{margin:0;color:#476b53;font-size:12px}
+@media(max-width:600px){.achievement-card-preview{padding:17px}.achievement-share-actions{display:grid;grid-template-columns:1fr 1fr}.achievement-share-actions button{padding:8px;font-size:12px}}

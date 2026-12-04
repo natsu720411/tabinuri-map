@@ -1,0 +1,31 @@
+name: Update Vite patch lockfile (temporary feature branch only)
+on:
+  push:
+    branches: [feature/demo-backup-analytics-security-20261205]
+permissions:
+  contents: write
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Upgrade Vite within same major and regenerate lock
+        run: |
+          npm install -D --save-exact vite@7.3.8 --package-lock-only --ignore-scripts
+          npm ci
+          npm run build
+      - name: Audit production packages
+        run: npm audit --omit=dev --audit-level=high
+      - name: Commit patched lockfile to feature branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Pin patched Vite 7.3.8 and refresh dependency lockfile" || exit 0
+          git push origin HEAD:feature/demo-backup-analytics-security-20261205

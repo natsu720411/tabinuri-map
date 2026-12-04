@@ -12,5 +12,5 @@ export function trackEvent(name, params = {}) {
     if (typeof value !== "string" || !/^[a-z0-9_-]{1,40}$/i.test(value)) continue;
     safe[key] = value;
   }
-  window.gtag("event", name, safe);
+  try { window.gtag("event", name, safe); } catch { /* Analytics must never break travel tools. */ }
 }

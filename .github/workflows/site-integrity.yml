@@ -48,12 +48,15 @@ jobs:
         run: |
           (npx vite preview --host 127.0.0.1 --port 4173 > /tmp/tabizucho-preview.log 2>&1 &)
           node scripts/mobile-smoke.mjs
+          node scripts/backup-smoke.mjs
       - name: Save browser screenshots (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: mobile-smoke-failure
-          path: /tmp/tabizucho-mobile-failure.png
+          path: |
+            /tmp/tabizucho-mobile-failure.png
+            /tmp/tabizucho-backup-failure.png
           if-no-files-found: ignore
   pagespeed:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
