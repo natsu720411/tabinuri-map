@@ -3,6 +3,7 @@ import { TRIP_PLANS_KEY } from "./tripPlans.js";
 import { trackEvent } from "./analytics.js";
 import { photoBackupFields, validateBackupStructure } from "./backupPhotoFields.mjs";
 import { restoreBackupSafely } from "./restoreBackup.mjs";
+import { exportBackupSettings, validateBackupSettings } from "./backupSettings.mjs";
 import "./dataBackup.css";
 
 const MEMORIES_KEY = "tabinuri.prefectureMemories.v1";
@@ -93,6 +94,7 @@ export default function DataBackup({ onRestored }) {
         exportedAt: new Date().toISOString(),
         memories: parsedLocalStorage(MEMORIES_KEY, {}),
         tripPlans: parsedLocalStorage(TRIP_PLANS_KEY, { version: 1, plans: [] }),
+        settings: exportBackupSettings(localStorage),
         photos: photoData,
       };
       const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
@@ -131,6 +133,7 @@ export default function DataBackup({ onRestored }) {
     try {
       const imported = JSON.parse(await file.text());
       const overview = validateBackupStructure(imported, BACKUP_VERSION);
+      const additionalState = validateBackupSettings(imported.settings);
       if (!window.confirm(`バックアップに含まれる記録：都道府県 ${overview.memories}件、旅行計画 ${overview.plans}件、写真 ${overview.photos}枚。\n\n現在の記録と写真をこの内容で置き換えます。先に現在のバックアップを保存しておくことをおすすめします。続けますか？`)) {
         setMessage("復元をキャンセルしました。現在の記録は変更していません。");
         return;
@@ -148,6 +151,7 @@ export default function DataBackup({ onRestored }) {
         photos, memories: imported.memories, tripPlans: imported.tripPlans,
         storage: localStorage, photosKey: MEMORIES_KEY, plansKey: TRIP_PLANS_KEY,
         readPhotos: getAllPhotos, writePhotos: replacePhotos,
+        additionalState: additionalState || [],
       });
       restored = true;
       setMessage(`復元しました（写真 ${photos.length}枚）。旅図帳のデータを読み直しました。`);
@@ -173,7 +177,7 @@ export default function DataBackup({ onRestored }) {
       <article>
         <span className="data-backup-icon" aria-hidden="true">↓</span>
         <h2>バックアップを書き出す</h2>
-        <p>旅行計画・都道府県の思い出・保存した写真を、1つのJSONファイルにまとめて保存します。</p>
+        <p>旅行計画・訪問県の思い出・写真・設定した訪問県数の目標を、1つのJSONファイルに保存します。</p>
         <button type="button" className="data-backup-primary" disabled={busy} onClick={exportBackup}>{busy ? "処理中…" : "バックアップを保存"}</button>
       </article>
 

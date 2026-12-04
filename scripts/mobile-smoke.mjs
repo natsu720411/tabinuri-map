@@ -40,6 +40,27 @@ try {
   await page.locator(".intro-primary").waitFor({ state: "visible", timeout: 15000 });
   const current = await page.locator(".progress-total").innerText();
   assert.ok(current.includes("1"), "Visit count did not synchronize with the map");
+  // Verify the redesigned UI at a smaller phone width and a compact tablet width.
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.locator(".intro-primary").waitFor({state:"visible"});
+    const bounds=await page.locator(".intro-primary").boundingBox();
+    assert.ok(bounds && bounds.x >= -1 && bounds.x + bounds.width <= width + 1, "CTA overflow at " + width);
+    const fullWidth=await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(fullWidth <= width + 3, "Horizontal page overflow at " + width);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.locator(".intro-fast-links a[href='/demo.html']").click();
+  await page.locator("#demo-count").waitFor({state:"visible"});
+  assert.ok((await page.locator("#demo-count").innerText()).includes("4 / 47"));
+  const demoStorage=await page.evaluate(()=>Object.keys(localStorage));
+  await page.locator('input[data-id="1"]').check();
+  assert.ok((await page.locator("#demo-count").innerText()).includes("5 / 47"));
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),demoStorage,"Demo must not alter stored browser records");
+  await page.reload();
+  assert.ok((await page.locator("#demo-count").innerText()).includes("4 / 47"));
+  await page.goto(base + "/");
+  await page.locator(".achievement-share").waitFor({state:"visible"});
   assert.deepEqual(errors, [], "Browser runtime errors were detected");
   console.log("Mobile browser smoke passed: home, planning, filtered checklist, persistence, and map.");
 } catch (error) {

@@ -2,6 +2,7 @@ import { loadPlans, todayLocal } from "./tripPlans.js";
 import { importedIds, mergeTripMemory, normalizeTravelLogs } from "./tripMemory.js";
 import { getTravelAchievement } from "./achievement.js";
 import { VISIT_GOALS, VISIT_GOAL_KEY, goalProgress, suggestDestinations } from "./travelGoals.mjs";
+import { downloadAchievementCard, achievementShareText } from "./achievementCard.mjs";
 import ShareTravel from "./ShareTravel.jsx";
 import TravelLogShare from "./TravelLogShare.jsx";
 import TravelSummary from "./TravelSummary.jsx";
@@ -514,6 +515,9 @@ function App({ initialPlanId }) {
   const [shareSiteMessage, setShareSiteMessage] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [view, setView] = useState(initialPlanId || requestedStart === "plan" ? "plans" : "map");
+  useEffect(() => {
+    trackEvent("app_tab_view", { source: "navigation", action: view });
+  }, [view]);
   const [visitGoal, setVisitGoal] = useState(() => {
     try {
       const saved = Number(localStorage.getItem(VISIT_GOAL_KEY));
@@ -521,10 +525,12 @@ function App({ initialPlanId }) {
     } catch { return 47; }
   });
   const [goalStorageError, setGoalStorageError] = useState("");
+  const [achievementShareStatus, setAchievementShareStatus] = useState("");
   function changeVisitGoal(event) {
     const next = Number(event.target.value);
     if (!VISIT_GOALS.includes(next)) return;
     setVisitGoal(next);
+    trackEvent("visit_goal_changed", { source: "goal" });
     try {
       localStorage.setItem(VISIT_GOAL_KEY, String(next));
       setGoalStorageError("");
@@ -539,6 +545,26 @@ function App({ initialPlanId }) {
   const completedRegions = REGIONS.filter(([, ids]) => ids.every(id => visited.includes(id)));
   const goal = goalProgress(count, visitGoal);
   const nextDestinations = suggestDestinations(prefectures, visited, REGIONS, wantToVisitIds, 3);
+  async function saveAchievementCard() {
+    try {
+      await downloadAchievementCard({ count, title: travelTitle, goal: visitGoal });
+      setAchievementShareStatus("達成カードをPNG画像で保存しました。");
+      trackEvent("achievement_card_saved", { source: "goal" });
+    } catch {
+      setAchievementShareStatus("画像を保存できませんでした。別のブラウザでお試しください。");
+    }
+  }
+  async function shareAchievementCard() {
+    const text = achievementShareText(count, visitGoal);
+    try {
+      if (navigator.share) await navigator.share({ title: "旅図帳の旅の達成", text, url: "https://tabinuri-map.vercel.app/" });
+      else await navigator.clipboard.writeText(text + "\nhttps://tabinuri-map.vercel.app/");
+      setAchievementShareStatus(navigator.share ? "共有画面を開きました。" : "共有する文章をコピーしました。");
+      trackEvent("achievement_card_shared", { source: "goal" });
+    } catch (error) {
+      if (error?.name !== "AbortError") setAchievementShareStatus("共有できませんでした。画像を保存してから投稿できます。");
+    }
+  }
   const today = todayLocal();
   const allPlans = loadPlans().plans;
   const lastBackupAt = localStorage.getItem("tabizucho_last_backup_at") || "";
@@ -826,7 +852,7 @@ function App({ initialPlanId }) {
     </div>
   </details>
 </nav>
-{view === "plans" ? <React.Suspense fallback={<section className="route-loading" role="status">旅行計画を読み込んでいます…</section>}><TripPlans onImport={importTrip} onOpenMemory={setSelectedId} initialPlanId={requestedPlanId} onInitialPlanOpened={() => setRequestedPlanId(null)} initialTravelMode={requestedTravelMode} onInitialTravelModeOpened={() => setRequestedTravelMode(false)} initialPrefectureId={requestedPrefectureId} initialPrefecturePlaces={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitPlaces || "" : ""} initialPrefectureReason={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitReason || "" : ""} onInitialPrefectureOpened={() => setRequestedPrefectureId(null)} /></React.Suspense> : view === "backup" ? <React.Suspense fallback={<section className="route-loading" role="status">データ管理を読み込んでいます…</section>}><DataBackup onRestored={() => { setVisits(readVisits()); setView("map"); }} /></React.Suspense> : view === "year" ? <YearTable visits={visits} onSelect={setSelectedId} /> : view === "ranking" ? <Ranking visits={visits} onSelect={setSelectedId} /> : view === "timeline" ? <Timeline visits={visits} onSelect={setSelectedId} /> : view === "want" ? <WantList visits={visits} onSelect={setSelectedId} onPlan={id => { trackEvent("want_list_plan_start", { source: "want_list" }); setRequestedPrefectureId(id); setView("plans"); }} /> : view === "memories" ? <MemoriesList visits={visits} onSelect={(id) => { if (id === null) setView("map"); else setSelectedId(id); }} /> : <>
+{view === "plans" ? <React.Suspense fallback={<section className="route-loading" role="status">旅行計画を読み込んでいます…</section>}><TripPlans onImport={importTrip} onOpenMemory={setSelectedId} initialPlanId={requestedPlanId} onInitialPlanOpened={() => setRequestedPlanId(null)} initialTravelMode={requestedTravelMode} onInitialTravelModeOpened={() => setRequestedTravelMode(false)} initialPrefectureId={requestedPrefectureId} initialPrefecturePlaces={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitPlaces || "" : ""} initialPrefectureReason={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitReason || "" : ""} onInitialPrefectureOpened={() => setRequestedPrefectureId(null)} /></React.Suspense> : view === "backup" ? <React.Suspense fallback={<section className="route-loading" role="status">データ管理を読み込んでいます…</section>}><DataBackup onRestored={() => { setVisits(readVisits()); try { const saved = Number(localStorage.getItem(VISIT_GOAL_KEY)); setVisitGoal(VISIT_GOALS.includes(saved) ? saved : 47); } catch {} setView("map"); }} /></React.Suspense> : view === "year" ? <YearTable visits={visits} onSelect={setSelectedId} /> : view === "ranking" ? <Ranking visits={visits} onSelect={setSelectedId} /> : view === "timeline" ? <Timeline visits={visits} onSelect={setSelectedId} /> : view === "want" ? <WantList visits={visits} onSelect={setSelectedId} onPlan={id => { trackEvent("want_list_plan_start", { source: "want_list" }); setRequestedPrefectureId(id); setView("plans"); }} /> : view === "memories" ? <MemoriesList visits={visits} onSelect={(id) => { if (id === null) setView("map"); else setSelectedId(id); }} /> : <>
 <section className="intro" aria-labelledby="home-title">
   <p className="eyebrow"><span /> TABIZUCHO · YOUR TRAVEL COMPANION</p>
   <h1 id="home-title">
@@ -859,6 +885,7 @@ function App({ initialPlanId }) {
     </button>
   </div>
   <div className="intro-fast-links" aria-label="ほかの始め方">
+    <a href="/demo.html" onClick={() => trackEvent("demo_opened", { source: "hero" })}>まずはお試しモードで体験する</a>
     <a href="/prefecture-check.html">47都道府県を一覧でチェックする</a>
     <a href="/how-to-use.html">初めての方へ・使い方を見る</a>
   </div>
@@ -1162,6 +1189,18 @@ function App({ initialPlanId }) {
   <p className="travel-goal-message" role="status">{goal.achieved ? `目標の${goal.target}県を達成しました！ 次の目標に挑戦できます。` : `目標の${goal.target}県まで、あと${goal.remaining}県です。`}</p>
   <progress value={Math.min(goal.current, goal.target)} max={goal.target} aria-label={`設定した目標 ${goal.target}県の達成率 ${goal.percent}%`} />
   <p className="travel-goal-rate">目標達成率 {goal.percent}%（現在 {count} / 47県）</p>
+  <div className="achievement-share" aria-label="旅行達成カードの共有">
+    <div className="achievement-card-preview">
+      <span>MY TRAVEL PROGRESS · 旅図帳</span>
+      <strong>{count}<small> / 47 都道府県</small></strong>
+      <span>{travelTitle} ｜ 次の目標 {visitGoal}県</span>
+    </div>
+    <div className="achievement-share-actions">
+      <button type="button" onClick={saveAchievementCard}>達成カードを画像保存</button>
+      <button type="button" className="achievement-share-secondary" onClick={shareAchievementCard}>達成状況を共有</button>
+    </div>
+    <p role="status" aria-live="polite">{achievementShareStatus}</p>
+  </div>
   {goalStorageError && <p className="travel-goal-error" role="alert">{goalStorageError}</p>}
   <div className="travel-destinations">
     <h3>未訪問の県から、次の旅行先を探す</h3>
@@ -1192,6 +1231,7 @@ function App({ initialPlanId }) {
     <li><strong>3. 記録を守る</strong><span>データ管理からバックアップを保存します。別端末への自動同期はありません。</span></li>
   </ol>
   <a className="home-start-checklist" href="/prefecture-check.html">47都道府県チェックリストを開く</a>
+  <p><a href="/demo.html" onClick={() => trackEvent("demo_opened", { source: "onboarding" })}>まだ迷っている方は、お試しモードから始める</a></p>
 </section>}
 <section className="home-record-stats" aria-label="旅図帳に保存した記録">
   <div><strong>{count}</strong><span>訪問県</span></div>
