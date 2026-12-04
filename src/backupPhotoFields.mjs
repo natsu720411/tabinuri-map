@@ -1,3 +1,4 @@
+import { validateBackupSettings } from "./backupSettings.mjs";
 const optionalPhotoFields = ["planId", "dayId", "itemId", "source"];
 
 export function photoBackupFields(photo) {
@@ -41,6 +42,7 @@ export function validateBackupStructure(value, version = 1) {
       throw new Error("Invalid photo");
     }
   }
+  validateBackupSettings(value.settings);
   return {
     memories: Object.keys(value.memories).length,
     plans: value.tripPlans.plans.length,

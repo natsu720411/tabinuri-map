@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f9f5">
+<title>旅図帳をお試し｜保存されない47都道府県チェック体験</title>
+<meta name="description" content="旅図帳の都道府県チェックをサンプルデータで体験。お試しデータは保存されず、実際の旅行記録は変更されません。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f9f5;color:#253d30;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.65}a{color:#2d6345}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #217453;outline-offset:3px}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 70px}.banner{padding:10px 13px;border-radius:10px;background:#e7f2e7;border:1px solid #9bc4a5;font-weight:700;font-size:14px}
+h1{font-size:clamp(25px,5vw,34px);line-height:1.4;margin:24px 0 12px}.lead{color:#556e5c;margin:0 0 24px}
+.demo-card{background:#fff;border:1px solid #d9e4da;border-radius:18px;padding:22px;box-shadow:0 8px 24px #293a2911}
+.demo-progress{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.demo-progress strong{font-size:28px}
+progress{width:100%;height:14px;accent-color:#527f61}.demo-goal{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:#52725a}
+h2{font-size:20px;margin:28px 0 10px}h3{font-size:15px;color:#31533c}
+.demo-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.demo-region{padding:15px;border:1px solid #dce8dc;border-radius:14px;background:#f9fbf8}.demo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demo-list label{display:flex;align-items:center;min-height:45px;gap:7px;border-radius:9px;border:1px solid #d9e5da;background:#fff;padding:7px 9px;cursor:pointer;font-size:13px}.demo-list label:has(input:checked){border-color:#83b693;background:#e4f4e6}.demo-list input{width:18px;height:18px;accent-color:#527f61;margin:0}
+.demo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:25px 0 16px}.demo-actions button,.primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:11px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}.demo-actions button{border:1px solid #afcdb4;background:#fff;color:#29543a}.primary{background:#4d7e59;color:#fff;text-decoration:none;border:0}.note{font-size:13px;color:#556e5c}
+@media(max-width:620px){.demo-groups{grid-template-columns:1fr}.demo-card{padding:17px}.demo-actions{flex-direction:column;align-items:stretch}.demo-actions>*{width:100%}}
+</style></head><body><main class="wrap">
+<p><a href="/">旅図帳トップへ戻る</a></p>
+<div class="banner" role="note">お試しモード｜この画面のチェックは保存されません。あなたの旅行記録・写真・目標には影響しません。</div>
+<h1>47都道府県の旅の記録を、まずはお試し</h1>
+<p class="lead">最初はサンプルの4県を訪問済みにしています。チェックを付けたり外したりして、訪問県数・達成率の変化を体験してください。閉じたり再読み込みすると元に戻ります。</p>
+<div class="demo-card">
+  <div class="demo-progress"><strong id="demo-count" aria-live="polite">4 / 47県</strong><span id="demo-percent">9% 達成</span></div>
+  <progress id="demo-progress" max="47" value="4" aria-label="お試し訪問県の達成率"></progress>
+  <div class="demo-goal"><span id="demo-next-goal">まずは5県訪問を目指そう</span><strong id="demo-achievement">称号：旅の一歩目</strong></div>
+</div>
+<h2>サンプルの訪問県をチェック</h2>
+<div class="demo-groups"><section class="demo-region"><h3>北海道・東北</h3><div class="demo-list"><label><input type="checkbox" data-id="1" ><span>北海道</span></label><label><input type="checkbox" data-id="2" ><span>青森県</span></label><label><input type="checkbox" data-id="3" ><span>岩手県</span></label><label><input type="checkbox" data-id="4" ><span>宮城県</span></label><label><input type="checkbox" data-id="5" ><span>秋田県</span></label><label><input type="checkbox" data-id="6" ><span>山形県</span></label><label><input type="checkbox" data-id="7" ><span>福島県</span></label></div></section>
+<section class="demo-region"><h3>関東</h3><div class="demo-list"><label><input type="checkbox" data-id="8" ><span>茨城県</span></label><label><input type="checkbox" data-id="9" ><span>栃木県</span></label><label><input type="checkbox" data-id="10" ><span>群馬県</span></label><label><input type="checkbox" data-id="11" ><span>埼玉県</span></label><label><input type="checkbox" data-id="12" ><span>千葉県</span></label><label><input type="checkbox" data-id="13" checked><span>東京都</span></label><label><input type="checkbox" data-id="14" ><span>神奈川県</span></label></div></section>
+<section class="demo-region"><h3>中部</h3><div class="demo-list"><label><input type="checkbox" data-id="15" ><span>新潟県</span></label><label><input type="checkbox" data-id="16" ><span>富山県</span></label><label><input type="checkbox" data-id="17" ><span>石川県</span></label><label><input type="checkbox" data-id="18" checked><span>福井県</span></label><label><input type="checkbox" data-id="19" ><span>山梨県</span></label><label><input type="checkbox" data-id="20" ><span>長野県</span></label><label><input type="checkbox" data-id="21" ><span>岐阜県</span></label><label><input type="checkbox" data-id="22" ><span>静岡県</span></label><label><input type="checkbox" data-id="23" checked><span>愛知県</span></label></div></section>
+<section class="demo-region"><h3>近畿</h3><div class="demo-list"><label><input type="checkbox" data-id="24" ><span>三重県</span></label><label><input type="checkbox" data-id="25" ><span>滋賀県</span></label><label><input type="checkbox" data-id="26" checked><span>京都府</span></label><label><input type="checkbox" data-id="27" ><span>大阪府</span></label><label><input type="checkbox" data-id="28" ><span>兵庫県</span></label><label><input type="checkbox" data-id="29" ><span>奈良県</span></label><label><input type="checkbox" data-id="30" ><span>和歌山県</span></label></div></section>
+<section class="demo-region"><h3>中国</h3><div class="demo-list"><label><input type="checkbox" data-id="31" ><span>鳥取県</span></label><label><input type="checkbox" data-id="32" ><span>島根県</span></label><label><input type="checkbox" data-id="33" ><span>岡山県</span></label><label><input type="checkbox" data-id="34" ><span>広島県</span></label><label><input type="checkbox" data-id="35" ><span>山口県</span></label></div></section>
+<section class="demo-region"><h3>四国</h3><div class="demo-list"><label><input type="checkbox" data-id="36" ><span>徳島県</span></label><label><input type="checkbox" data-id="37" ><span>香川県</span></label><label><input type="checkbox" data-id="38" ><span>愛媛県</span></label><label><input type="checkbox" data-id="39" ><span>高知県</span></label></div></section>
+<section class="demo-region"><h3>九州・沖縄</h3><div class="demo-list"><label><input type="checkbox" data-id="40" ><span>福岡県</span></label><label><input type="checkbox" data-id="41" ><span>佐賀県</span></label><label><input type="checkbox" data-id="42" ><span>長崎県</span></label><label><input type="checkbox" data-id="43" ><span>熊本県</span></label><label><input type="checkbox" data-id="44" ><span>大分県</span></label><label><input type="checkbox" data-id="45" ><span>宮崎県</span></label><label><input type="checkbox" data-id="46" ><span>鹿児島県</span></label><label><input type="checkbox" data-id="47" ><span>沖縄県</span></label></div></section></div>
+<div class="demo-actions"><button id="demo-reset" type="button">最初の4県に戻す</button><a class="primary" href="/prefecture-check.html">自分の旅行記録を始める</a></div>
+<p class="note">本物のチェックリストに移動すると、そちらではデータがブラウザに保存されます。お試し画面の選択結果は引き継がれません。</p>
+</main>
+<script>
+(() => {
+ const samples=new Set([13,18,23,26]);
+ const inputs=[...document.querySelectorAll("input[data-id]")];
+ const count=document.getElementById("demo-count"),percent=document.getElementById("demo-percent"),progress=document.getElementById("demo-progress");
+ const next=document.getElementById("demo-next-goal"),achievement=document.getElementById("demo-achievement");
+ function update(){
+  const visited=inputs.filter(item=>item.checked).length;
+  count.textContent=visited+" / 47県";
+  percent.textContent=Math.round(visited/47*100)+"% 達成";
+  progress.value=visited;
+  const targets=[5,10,20,30,47];
+  const target=targets.find(v=>v>visited)??47;
+  next.textContent=visited===47?"全国47都道府県制覇！":"次の目標は"+target+"県（あと"+(target-visited)+"県）";
+  achievement.textContent="称号："+(visited===47?"47都道府県制覇！":visited>=20?"日本をめぐる旅人":visited>=10?"旅の探検家":visited>=5?"旅好きビギナー":visited>=1?"旅の一歩目":"旅のはじまり");
+ }
+ for(const input of inputs)input.addEventListener("change",update);
+ document.getElementById("demo-reset").addEventListener("click",()=>{
+  for(const input of inputs)input.checked=samples.has(Number(input.dataset.id));update();
+ });
+ update();
+})();
+</script>
+</body></html>
