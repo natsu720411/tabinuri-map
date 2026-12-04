@@ -146,6 +146,14 @@
       .region-jump-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px; border: 1px solid #ceddcf; border-radius: 999px; background: #f4f9f3; color: #356449; font-size: 12px; font-weight: 700; text-decoration: none; }
       .region-jump-links a:hover { border-color: #8db69c; background: #e8f3e8; }
       .check-region h3 { scroll-margin-top: 20px; }
+      .prefecture-search { margin: 16px 0 12px; }
+      .prefecture-search label { display: block; margin-bottom: 8px; color: #365947; font-size: 14px; font-weight: 700; }
+      .prefecture-search-control { display: flex; gap: 8px; }
+      .prefecture-search-control input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1px solid #cfdccf; border-radius: 11px; background: #fff; color: #293f36; font: inherit; font-size: 16px; }
+      .prefecture-search-control button { min-height: 48px; padding: 10px 14px; border: 1px solid #bfd1bd; border-radius: 11px; background: #f4f9f3; color: #365947; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .prefecture-search-control button:disabled { opacity: .48; cursor: default; }
+      #prefecture-search-results { color: #536a5b; font-size: 12px; margin: 7px 0 0; }
+      .check-region[hidden], .check-items li[hidden] { display: none !important; }
       .check-items { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
       .check-items li { margin: 0; }
       .check-item { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 7px 9px; border: 1px solid #dce7da; border-radius: 9px; background: #fff; cursor: pointer; color: #293f36; font-size: 14px; }
@@ -179,6 +187,14 @@
             <progress id="visited-progress" max="47" value="0" aria-label="47都道府県の訪問達成率"></progress>
           </div>
           <p id="checklist-status" class="checklist-status" role="status" aria-live="polite" aria-atomic="true">保存データを読み込んでいます。</p>
+          <div class="prefecture-search" role="search">
+            <label for="prefecture-search-input">都道府県を名前で探す</label>
+            <div class="prefecture-search-control">
+              <input id="prefecture-search-input" type="search" autocomplete="off" placeholder="例：福井、愛知、北海道" aria-controls="prefecture-fields" />
+              <button id="prefecture-search-clear" type="button" aria-label="検索をクリア" disabled>クリア</button>
+            </div>
+            <p id="prefecture-search-results" role="status" aria-live="polite">47県表示中</p>
+          </div>
           <nav class="region-jumps" aria-label="地方へ移動">
             <span>地方を選んでジャンプ</span>
             <div class="region-jump-links">

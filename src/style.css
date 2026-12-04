@@ -1238,3 +1238,6 @@
     contain-intrinsic-size: auto 560px;
   }
 }
+
+.route-loading { min-height: 120px; display: grid; place-items: center; padding: 24px; text-align: center; color: #365947; font-size: 14px; }
+.photo-thumb img[role="button"]:focus-visible { outline: 3px solid #217453; outline-offset: -3px; }

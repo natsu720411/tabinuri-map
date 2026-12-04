@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { TRIP_PLANS_KEY } from "./tripPlans.js";
 import { trackEvent } from "./analytics.js";
+import { photoBackupFields, validateBackupStructure } from "./backupPhotoFields.mjs";
 import "./dataBackup.css";
 
 const MEMORIES_KEY = "tabinuri.prefectureMemories.v1";
@@ -33,7 +34,7 @@ function replacePhotos(photos) {
     const store = tx.objectStore(PHOTO_STORE);
     store.clear();
     for (const photo of photos) {
-      const record = { prefectureId: photo.prefectureId, createdAt: photo.createdAt, blob: photo.blob };
+      const record = { prefectureId: photo.prefectureId, createdAt: photo.createdAt, blob: photo.blob, ...photoBackupFields(photo) };
       store.add(record);
     }
     tx.oncomplete = () => { resolve(); db.close(); };
@@ -82,6 +83,7 @@ export default function DataBackup({ onRestored }) {
         prefectureId: Number(photo.prefectureId),
         createdAt: Number(photo.createdAt) || Date.now(),
         type: photo.blob?.type || "image/webp",
+        ...photoBackupFields(photo),
         dataUrl: await blobToDataUrl(photo.blob),
       })));
       const backup = {
@@ -101,11 +103,11 @@ export default function DataBackup({ onRestored }) {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       const exportedAt = new Date().toISOString();
       localStorage.setItem(BACKUP_META_KEY, exportedAt);
       setLastBackupAt(exportedAt);
-      setMessage(`バックアップを書き出しました（写真 ${photos.length}枚）。ファイルを大切に保管してください。`);
+      setMessage(`バックアップのダウンロードを開始しました（写真 ${photos.length}枚）。ダウンロード先にファイルが保存されたか確認し、大切に保管してください。`);
       trackEvent("data_backup_exported", { result: "success" });
     } catch {
       setError("バックアップを作成できませんでした。ブラウザの保存設定や空き容量をご確認ください。");
@@ -123,23 +125,23 @@ export default function DataBackup({ onRestored }) {
       setError("バックアップファイルが大きすぎます。120MB以下のファイルを選択してください。");
       return;
     }
-    if (!window.confirm("現在の旅図帳データを、選択したバックアップの内容で置き換えます。続けますか？")) return;
     setBusy(true); setError(""); setMessage("バックアップを復元しています…");
     let previousPhotos = null;
     const previousMemories = localStorage.getItem(MEMORIES_KEY);
     const previousPlans = localStorage.getItem(TRIP_PLANS_KEY);
     try {
       const imported = JSON.parse(await file.text());
-      if (!imported || imported.app !== "tabizucho" || imported.version !== BACKUP_VERSION || !validObject(imported.memories) || !validObject(imported.tripPlans) || !Array.isArray(imported.tripPlans.plans) || !Array.isArray(imported.photos)) {
-        throw new Error("invalid backup");
+      const overview = validateBackupStructure(imported, BACKUP_VERSION);
+      if (!window.confirm(`バックアップに含まれる記録：都道府県 ${overview.memories}件、旅行計画 ${overview.plans}件、写真 ${overview.photos}枚。\n\n現在の記録と写真をこの内容で置き換えます。先に現在のバックアップを保存しておくことをおすすめします。続けますか？`)) {
+        setMessage("復元をキャンセルしました。現在の記録は変更していません。");
+        return;
       }
-      if (imported.photos.length > 300) throw new Error("too many photos");
       const photos = [];
       for (const photo of imported.photos) {
         if (!Number.isInteger(photo.prefectureId) || photo.prefectureId < 1 || photo.prefectureId > 47 || typeof photo.dataUrl !== "string" || !photo.dataUrl.startsWith("data:image/")) throw new Error("invalid photo");
         const blob = await dataUrlToBlob(photo.dataUrl);
         if (!blob.type.startsWith("image/")) throw new Error("invalid photo type");
-        photos.push({ prefectureId: photo.prefectureId, createdAt: Number(photo.createdAt) || Date.now(), blob });
+        photos.push({ prefectureId: photo.prefectureId, createdAt: Number(photo.createdAt) || Date.now(), blob, ...photoBackupFields(photo) });
       }
 
       // Validate everything first. IndexedDB replacement is one transaction, then localStorage is updated.
@@ -189,7 +191,7 @@ export default function DataBackup({ onRestored }) {
       <article>
         <span className="data-backup-icon" aria-hidden="true">↑</span>
         <h2>バックアップから復元</h2>
-        <p>以前に書き出した旅図帳のバックアップを読み込みます。現在の記録はバックアップの内容で置き換わります。</p>
+        <p>以前に書き出した旅図帳のバックアップを読み込みます。中身を確認してから、現在の記録と写真を置き換えます。復元前に今の記録もバックアップしてください。</p>
         <button type="button" disabled={busy} onClick={() => input.current?.click()}>バックアップを選択</button>
         <input ref={input} className="sr-only" type="file" accept="application/json,.json" onChange={importBackup} />
       </article>

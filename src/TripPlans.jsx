@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import prefectures from "./prefectures.json";
 import { loadPlans, newId, newPlan, persistPlans, todayLocal, TRIP_PLANS_KEY } from "./tripPlans.js";
 import "./tripPlans.css";
-import TripAI from "./TripAI.jsx";
 import TripImport from "./TripImport.jsx";
 import TripShare from "./TripShare.jsx";
-import TravelMode from "./TravelMode.jsx";
 import { importDefaults } from "./tripMemory.js";
 import { googleMapsPlaceForItem, googleMapsRouteForItem } from "./tripRoute.js";
 import { trackEvent } from "./analytics.js";
+const TripAI = React.lazy(() => import("./TripAI.jsx"));
+const TravelMode = React.lazy(() => import("./TravelMode.jsx"));
 
 const notes = [["places", "行きたい場所"], ["foods", "食べたいもの"], ["activities", "やりたいこと"], ["accommodation", "宿泊先メモ"], ["transport", "移動メモ"], ["notes", "その他メモ"]];
 
@@ -284,7 +284,7 @@ export default function TripPlans({ onImport, onOpenMemory, initialPlanId, onIni
     if (!window.confirm(`「${draft.title || "この旅行"}」を削除しますか？`)) return;
     if (commit(store.plans.filter(plan => plan.id !== draft.id), "旅行計画を削除しました。")) { setDraft(null); setDirty(false); }
   }
-  if (travelOpen && draft) return <TravelMode plan={draft} onClose={() => setTravelOpen(false)} onPersist={persistTravelPlan} onFinish={finishTravel} onOpenMemory={prefectureId => { setTravelOpen(false); onOpenMemory(prefectureId); }} />;
+  if (travelOpen && draft) return <React.Suspense fallback={<section className="route-loading" role="status">旅行中モードを読み込んでいます…</section>}><TravelMode plan={draft} onClose={() => setTravelOpen(false)} onPersist={persistTravelPlan} onFinish={finishTravel} onOpenMemory={prefectureId => { setTravelOpen(false); onOpenMemory(prefectureId); }} /></React.Suspense>;
   return <section className="trip-plans" aria-labelledby="trip-plans-title">
     <div className={saveFeedback ? "trip-toast" : "sr-only"} role="status" aria-live="polite" aria-atomic="true">{saveFeedback ? toast : ""}</div>
     <div className="trip-heading"><div><p className="section-kicker">PLAN YOUR NEXT TRIP</p><h1 id="trip-plans-title" ref={heading} tabIndex={-1}>{draft ? "旅の計画を編集" : "旅の計画"}</h1></div>
@@ -381,7 +381,7 @@ export default function TripPlans({ onImport, onOpenMemory, initialPlanId, onIni
         {store.plans.some(plan => plan.id === draft.id) && <button className="trip-delete" type="button" onClick={removePlan}>旅行計画を削除</button>}
       </fieldset>
     </form>}
-    {aiOpen && draft && <TripAI plan={draft} blocked={blocked} onClose={() => setAiOpen(false)} onApply={days => { if (blocked) return; update("days", days); setAiOpen(false); setMessage("AI旅程を反映しました。内容を確認して「計画を保存」を押してください。"); }} />}
+    {aiOpen && draft && <React.Suspense fallback={<p className="route-loading" role="status">AI旅行計画を読み込んでいます…</p>}><TripAI plan={draft} blocked={blocked} onClose={() => setAiOpen(false)} onApply={days => { if (blocked) return; update("days", days); setAiOpen(false); setMessage("AI旅程を反映しました。内容を確認して「計画を保存」を押してください。"); }} /></React.Suspense>}
     {importOpen && draft && <TripImport plan={draft} prefectureName={prefectures.find(p => p.id === draft.prefectureId)?.name} blocked={blocked} onClose={() => setImportOpen(false)} onConfirm={confirmImport} />}
     {shareOpen && draft && <TripShare plan={draft} onClose={() => setShareOpen(false)} />}
   </section>;

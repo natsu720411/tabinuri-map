@@ -1,17 +1,17 @@
-import TripPlans from "./TripPlans.jsx";
 import { loadPlans, todayLocal } from "./tripPlans.js";
-import SharedTrip from "./SharedTrip.jsx";
 import { importedIds, mergeTripMemory, normalizeTravelLogs } from "./tripMemory.js";
 import { getTravelAchievement } from "./achievement.js";
 import ShareTravel from "./ShareTravel.jsx";
 import TravelLogShare from "./TravelLogShare.jsx";
 import TravelSummary from "./TravelSummary.jsx";
 import { trackEvent } from "./analytics.js";
-import DataBackup from "./DataBackup.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import prefectures from "./prefectures.json";
+const TripPlans = React.lazy(() => import("./TripPlans.jsx"));
+const DataBackup = React.lazy(() => import("./DataBackup.jsx"));
+const SharedTrip = React.lazy(() => import("./SharedTrip.jsx"));
 function Icon({ name, ...props }) {
   const shapes = {
     pin: (
@@ -150,6 +150,35 @@ function readVisits() {
     return { records: {}, error: "保存データを読み込めませんでした。既存データを保護するため保存を停止しています。ブラウザーの保存データを確認して再読み込みしてください。" };
   }
 }
+function PhotoBlobImage({ blob, alt, ...rest }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!blob) { setUrl(""); return; }
+    const created = URL.createObjectURL(blob);
+    setUrl(created);
+    return () => URL.revokeObjectURL(created);
+  }, [blob]);
+  return url ? <img src={url} alt={alt} {...rest} /> : null;
+}
+function usePrefectureCovers(entries, dependencies) {
+  const [covers, setCovers] = useState({});
+  useEffect(() => {
+    let active = true;
+    const generated = new Set();
+    setCovers({});
+    Promise.all(entries.map(async ({ id }) => {
+      try {
+        const photos = await listPhotos(id);
+        if (!active || !photos[0]?.blob) return [id, ""];
+        const url = URL.createObjectURL(photos[0].blob);
+        generated.add(url);
+        return [id, url];
+      } catch { return [id, ""]; }
+    })).then(items => { if (active) setCovers(Object.fromEntries(items)); });
+    return () => { active = false; generated.forEach(url => URL.revokeObjectURL(url)); };
+  }, dependencies);
+  return covers;
+}
 function MemoryPanel({ prefecture, record, onSave, onClose, readError }) {
   const dialog = useRef(null);
   const initialDraft = useRef({ ...emptyMemory, ...record });
@@ -158,8 +187,13 @@ function MemoryPanel({ prefecture, record, onSave, onClose, readError }) {
   const [photos, setPhotos] = useState([]);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [preview, setPreview] = useState(null);
-  useEffect(() => { listPhotos(prefecture.id).then(setPhotos).catch(() => setError("写真を読み込めませんでした。")); }, [prefecture.id]);
-  useEffect(() => () => photos.forEach(photo => photo.url && URL.revokeObjectURL(photo.url)), [photos]);
+  useEffect(() => {
+    let active = true;
+    listPhotos(prefecture.id)
+      .then(rows => { if (active) setPhotos(rows); })
+      .catch(() => { if (active) setError("写真を読み込めませんでした。"); });
+    return () => { active = false; };
+  }, [prefecture.id]);
   async function addPhotos(event) {
     const files = [...event.target.files]; event.target.value = "";
     if (photos.length >= MAX_PHOTOS) return setError("この県には写真を5枚まで保存できます。");
@@ -230,7 +264,7 @@ function MemoryPanel({ prefecture, record, onSave, onClose, readError }) {
             {photoBusy ? "保存中…" : photos.length >= MAX_PHOTOS ? "5枚保存済み" : "＋ 写真を選ぶ"}
           </label>
         </div>
-        {photos.length > 0 && <div className="photo-grid">{photos.map(photo => <div className="photo-thumb" key={photo.id}><img src={URL.createObjectURL(photo.blob)} alt={`${prefecture.name}の思い出`} onClick={() => setPreview(photo)} /><button type="button" onClick={() => removePhoto(photo.id)} aria-label="この写真を削除">×</button></div>)}</div>}
+        {photos.length > 0 && <div className="photo-grid">{photos.map(photo => <div className="photo-thumb" key={photo.id}><PhotoBlobImage blob={photo.blob} loading="lazy" decoding="async" alt={`${prefecture.name}の思い出`} role="button" tabIndex={0} aria-label="写真を拡大する" onClick={() => setPreview(photo)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setPreview(photo); } }} /><button type="button" onClick={() => removePhoto(photo.id)} aria-label="この写真を削除">×</button></div>)}</div>}
       </div></div>
 
       {draft.travelLogs?.length > 0 && <div className="panel-section travel-log-archive"><h3 className="panel-section-title">旅ログ</h3><p className="panel-note">旅行中モードで残したチェックイン・立ち寄りを時刻順で見返せます。</p>
@@ -270,7 +304,7 @@ function MemoryPanel({ prefecture, record, onSave, onClose, readError }) {
   {(error || readError) && <p role="alert" className="storage-error">{error || readError}</p>}
   <button type="submit" className="save-memory" disabled={Boolean(readError)}>{dirty ? "変更を保存する" : "保存する"}</button>
 </form>
-{preview && <div className="photo-preview" role="dialog" aria-label="写真の拡大表示" onClick={() => setPreview(null)}><img src={URL.createObjectURL(preview.blob)} alt={`${prefecture.name}の思い出`} /><button type="button" onClick={() => setPreview(null)}>閉じる</button></div>}
+{preview && <div className="photo-preview" role="dialog" aria-label="写真の拡大表示" onClick={() => setPreview(null)}><PhotoBlobImage blob={preview.blob} decoding="async" alt={`${prefecture.name}の思い出`} /><button type="button" onClick={() => setPreview(null)}>閉じる</button></div>}
 </dialog>;
 }
 
@@ -278,16 +312,8 @@ function MemoriesList({ visits, onSelect }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("newest");
-  const [covers, setCovers] = useState({});
   const entries = prefectures.filter(({ id }) => visits.records[id]);
-  useEffect(() => {
-    let active = true;
-    Promise.all(entries.map(async ({ id }) => {
-      try { const photos = await listPhotos(id); return [id, photos[0] ? URL.createObjectURL(photos[0].blob) : ""]; }
-      catch { return [id, ""]; }
-    })).then(items => { if (active) setCovers(Object.fromEntries(items)); });
-    return () => { active = false; Object.values(covers).forEach(url => url && URL.revokeObjectURL(url)); };
-  }, [visits.records]);
+  const covers = usePrefectureCovers(entries, [visits.records]);
   const filtered = entries.filter(({ id, name }) => {
     const record = visits.records[id];
     const needle = query.trim().toLocaleLowerCase();
@@ -306,20 +332,8 @@ function MemoriesList({ visits, onSelect }) {
 function WantList({ visits, onSelect, onPlan }) {
   const [region, setRegion] = useState("all");
   const [sort, setSort] = useState("name");
-  const [covers, setCovers] = useState({});
   const entries = prefectures.filter(({ id }) => visits.records[id]?.wantToVisit === true);
-  useEffect(() => {
-    let active = true;
-    Promise.all(entries.map(async ({ id }) => {
-      try {
-        const photos = await listPhotos(id);
-        return [id, photos[0] ? URL.createObjectURL(photos[0].blob) : ""];
-      } catch {
-        return [id, ""];
-      }
-    })).then(items => { if (active) setCovers(Object.fromEntries(items)); });
-    return () => { active = false; };
-  }, [visits.records]);
+  const covers = usePrefectureCovers(entries, [visits.records]);
   const regionIds = region === "all" ? null : new Set((REGIONS.find(([name]) => name === region) || ["", []])[1]);
   const filtered = entries.filter(({ id }) => !regionIds || regionIds.has(id)).sort((a, b) => {
     const ra = visits.records[a.id], rb = visits.records[b.id];
@@ -360,29 +374,26 @@ function WantList({ visits, onSelect, onPlan }) {
 }
 function YearTable({ visits, onSelect }) {
   const [yearFilter, setYearFilter] = useState("all");
-  const [covers, setCovers] = useState({});
   const entries = prefectures.filter(({ id }) => visits.records[id]?.visitDate).sort((a,b) => visits.records[b.id].visitDate.localeCompare(visits.records[a.id].visitDate));
   const years = [...new Set(entries.map(({ id }) => visits.records[id].visitDate.slice(0,4)))];
   const shown = yearFilter === "all" ? entries : entries.filter(({ id }) => visits.records[id].visitDate.startsWith(yearFilter));
   const groups = shown.reduce((out, entry) => { const y=visits.records[entry.id].visitDate.slice(0,4); (out[y] ||= []).push(entry); return out; }, {});
   const mostYear = years.map(y => [y, entries.filter(({id}) => visits.records[id].visitDate.startsWith(y)).length]).sort((a,b)=>b[1]-a[1])[0];
-  useEffect(() => { let active=true; Promise.all(entries.map(async ({id}) => { try { const p=await listPhotos(id); return [id,p[0]?URL.createObjectURL(p[0].blob):""]; } catch { return [id,""]; } })).then(items=>{if(active)setCovers(Object.fromEntries(items));}); return ()=>{active=false;}; }, [visits.records]);
+  const covers = usePrefectureCovers(entries, [visits.records]);
   return <section className="memories-page year-table-page" aria-labelledby="year-table-title"><div className="memories-header"><div><p className="section-kicker">YOUR TRAVEL YEARS</p><h1 id="year-table-title">旅行年表</h1></div><label>表示年<select value={yearFilter} onChange={e=>setYearFilter(e.target.value)}><option value="all">すべての年</option>{years.map(y=><option key={y} value={y}>{y}年</option>)}</select></label></div><div className="year-summary"><span>記録のある年数 <strong>{years.length}</strong></span><span>合計訪問県数 <strong>{entries.length}</strong></span>{mostYear && <span>最多記録 <strong>{mostYear[0]}年（{mostYear[1]}件）</strong></span>}</div>{!shown.length ? <div className="memories-empty"><span>⌁</span><h2>まだ旅行記録がありません。</h2><p>訪問日を登録すると、ここに年表が表示されます。</p></div> : <div className="year-groups">{Object.entries(groups).map(([year, items])=><section className="year-group" key={year}><h2>{year}年 <small>{items.length}県訪問</small></h2>{items.map(({id,name})=>{const r=visits.records[id]; return <button type="button" className="year-item" key={id} onClick={()=>onSelect(id)}><time dateTime={r.visitDate}>{new Date(`${r.visitDate}T00:00:00`).toLocaleDateString("ja-JP",{month:"long",day:"numeric"})}</time><div className="year-item-content"><h3>{name}</h3>{r.rating>0&&<p className="rating-display">{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</p>}{r.companions&&<p className="companions-text">一緒に行った人：{r.companions}</p>}{r.municipalities&&<p className="companions-text">行った市町村：{r.municipalities}</p>}{r.foods&&<p className="companions-text">食べたもの：{r.foods}</p>}{r.recommendedSpots&&<p className="companions-text">おすすめスポット：{r.recommendedSpots}</p>}<p className="memory-card-text">{r.memory||"思い出の文章はまだありません。"}</p></div>{covers[id]&&<img loading="lazy" decoding="async" src={covers[id]} alt={`${name}の代表写真`} />}</button>;})}</section>)}</div>}</section>;
 }
 function Ranking({ visits, onSelect }) {
-  const [covers, setCovers] = useState({});
   const entries = prefectures.filter(({ id }) => visits.records[id]?.visited).sort((a, b) => {
     const ra = visits.records[a.id], rb = visits.records[b.id];
     return (rb.rating || 0) - (ra.rating || 0) || (rb.visitDate || "").localeCompare(ra.visitDate || "") || a.name.localeCompare(b.name, "ja");
   });
-  useEffect(() => { let active = true; Promise.all(entries.map(async ({ id }) => { try { const photos = await listPhotos(id); return [id, photos[0] ? URL.createObjectURL(photos[0].blob) : ""]; } catch { return [id, ""]; } })).then(items => { if (active) setCovers(Object.fromEntries(items)); }); return () => { active = false; }; }, [visits.records]);
+  const covers = usePrefectureCovers(entries, [visits.records]);
   return <section className="memories-page ranking-page" aria-labelledby="ranking-title"><div className="memories-header"><div><p className="section-kicker">YOUR FAVORITES</p><h1 id="ranking-title">訪問県ランキング</h1></div><p>{entries.length}県</p></div>{!entries.length ? <div className="memories-empty"><span>♧</span><h2>まだランキングに表示できる県がありません。</h2><p>旅の思い出を登録してみましょう。</p></div> : <div className="memory-grid">{entries.map(({ id, name }, index) => { const record = visits.records[id]; const rank = index + 1; return <button type="button" className={`memory-card ranking-card rank-${rank <= 3 ? rank : "other"}`} key={id} onClick={() => onSelect(id)}><div className="memory-card-photo">{covers[id] ? <img loading="lazy" decoding="async" src={covers[id]} alt={`${name}の代表写真`} /> : <span aria-hidden="true">⌁</span>}</div><div className="memory-card-body"><div className="ranking-rank"><strong>{rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `${rank}位`}</strong><span>{record.favorite === true ? "★" : ""}</span></div><div className="memory-card-top"><h2>{name}</h2><span className="visited-badge">訪問済み</span></div><p className="rating-display" aria-label={`お気に入り度${record.rating || 0}つ星`}>{"★".repeat(record.rating || 0)}{"☆".repeat(5 - (record.rating || 0))}</p><p className="memory-card-date">{record.visitDate || "訪問日未記録"}</p><p className="memory-card-text">{record.memory || "思い出の文章はまだありません。"}</p>{record.foods && <p className="companions-text">食べたもの：{record.foods}</p>}{record.recommendedSpots && <p className="companions-text">おすすめスポット：{record.recommendedSpots}</p>}</div></button>; })}</div>}</section>;
 }
 function Timeline({ visits, onSelect }) {
   const [order, setOrder] = useState("newest");
-  const [covers, setCovers] = useState({});
   const entries = prefectures.filter(({ id }) => visits.records[id]?.visitDate).sort((a, b) => { const diff = visits.records[b.id].visitDate.localeCompare(visits.records[a.id].visitDate); return order === "newest" ? diff : -diff; });
-  useEffect(() => { let active = true; Promise.all(entries.map(async ({ id }) => { try { const photos = await listPhotos(id); return [id, photos[0] ? URL.createObjectURL(photos[0].blob) : ""]; } catch { return [id, ""]; } })).then(items => { if (active) setCovers(Object.fromEntries(items)); }); return () => { active = false; }; }, [visits.records, order]);
+  const covers = usePrefectureCovers(entries, [visits.records]);
   const groups = entries.reduce((result, entry) => { const year = visits.records[entry.id].visitDate.slice(0, 4); (result[year] ||= []).push(entry); return result; }, {});
   return <section className="timeline-page" aria-labelledby="timeline-title"><div className="memories-header"><div><p className="section-kicker">YOUR TRAVEL STORY</p><h1 id="timeline-title">タイムライン</h1></div><label className="timeline-sort">並び順<select value={order} onChange={event => setOrder(event.target.value)}><option value="newest">新しい順</option><option value="oldest">古い順</option></select></label></div>{!entries.length ? <div className="memories-empty"><span>✦</span><h2>まだ日付のある思い出がありません。</h2><p>詳細パネルで訪問日を追加すると、ここに旅の記録が並びます。</p></div> : <div className="timeline-list">{Object.entries(groups).map(([year, yearEntries]) => <section className="timeline-year" key={year}><h2>{year}年</h2>{yearEntries.map(({ id, name }) => { const record = visits.records[id]; return <button type="button" className="timeline-item" key={id} onClick={() => onSelect(id)}><time dateTime={record.visitDate}>{new Date(`${record.visitDate}T00:00:00`).toLocaleDateString("ja-JP", { month: "long", day: "numeric" })}</time><span className="timeline-dot" aria-hidden="true" /><div className="timeline-content"><div className="memory-card-top"><h3>{name}{record.favorite === true && <span className="favorite-mark" role="img" aria-label="お気に入り">★</span>}</h3><span className={record.visited ? "visited-badge" : "unvisited-badge"}>{record.visited ? "訪問済み" : "未訪問"}</span></div><p className="memory-card-text">{record.memory || "思い出の文章はまだありません。"}</p>{record.companions && <p className="companions-text">一緒に行った人：{record.companions}</p>}{record.municipalities && <p className="companions-text">行った市町村：{record.municipalities}</p>}{record.foods && <p className="companions-text">食べたもの：{record.foods}</p>}{record.recommendedSpots && <p className="companions-text">おすすめスポット：{record.recommendedSpots}</p>}{record.rating > 0 && <p className="rating-display" aria-label={`お気に入り度${record.rating}つ星`}>{"★".repeat(record.rating)}{"☆".repeat(5 - record.rating)}</p>}</div>{covers[id] && <img loading="lazy" decoding="async" src={covers[id]} alt={`${name}の代表写真`} />}</button>; })}</section>)}</div>}</section>;
 
@@ -794,7 +805,7 @@ function App({ initialPlanId }) {
     </div>
   </details>
 </nav>
-{view === "plans" ? <TripPlans onImport={importTrip} onOpenMemory={setSelectedId} initialPlanId={requestedPlanId} onInitialPlanOpened={() => setRequestedPlanId(null)} initialTravelMode={requestedTravelMode} onInitialTravelModeOpened={() => setRequestedTravelMode(false)} initialPrefectureId={requestedPrefectureId} initialPrefecturePlaces={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitPlaces || "" : ""} initialPrefectureReason={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitReason || "" : ""} onInitialPrefectureOpened={() => setRequestedPrefectureId(null)} /> : view === "backup" ? <DataBackup onRestored={() => { setVisits(readVisits()); setView("map"); }} /> : view === "year" ? <YearTable visits={visits} onSelect={setSelectedId} /> : view === "ranking" ? <Ranking visits={visits} onSelect={setSelectedId} /> : view === "timeline" ? <Timeline visits={visits} onSelect={setSelectedId} /> : view === "want" ? <WantList visits={visits} onSelect={setSelectedId} onPlan={id => { trackEvent("want_list_plan_start", { source: "want_list" }); setRequestedPrefectureId(id); setView("plans"); }} /> : view === "memories" ? <MemoriesList visits={visits} onSelect={(id) => { if (id === null) setView("map"); else setSelectedId(id); }} /> : <>
+{view === "plans" ? <React.Suspense fallback={<section className="route-loading" role="status">旅行計画を読み込んでいます…</section>}><TripPlans onImport={importTrip} onOpenMemory={setSelectedId} initialPlanId={requestedPlanId} onInitialPlanOpened={() => setRequestedPlanId(null)} initialTravelMode={requestedTravelMode} onInitialTravelModeOpened={() => setRequestedTravelMode(false)} initialPrefectureId={requestedPrefectureId} initialPrefecturePlaces={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitPlaces || "" : ""} initialPrefectureReason={requestedPrefectureId ? visits.records[requestedPrefectureId]?.wantToVisitReason || "" : ""} onInitialPrefectureOpened={() => setRequestedPrefectureId(null)} /></React.Suspense> : view === "backup" ? <React.Suspense fallback={<section className="route-loading" role="status">データ管理を読み込んでいます…</section>}><DataBackup onRestored={() => { setVisits(readVisits()); setView("map"); }} /></React.Suspense> : view === "year" ? <YearTable visits={visits} onSelect={setSelectedId} /> : view === "ranking" ? <Ranking visits={visits} onSelect={setSelectedId} /> : view === "timeline" ? <Timeline visits={visits} onSelect={setSelectedId} /> : view === "want" ? <WantList visits={visits} onSelect={setSelectedId} onPlan={id => { trackEvent("want_list_plan_start", { source: "want_list" }); setRequestedPrefectureId(id); setView("plans"); }} /> : view === "memories" ? <MemoriesList visits={visits} onSelect={(id) => { if (id === null) setView("map"); else setSelectedId(id); }} /> : <>
 <section className="intro" aria-labelledby="home-title">
   <p className="eyebrow"><span /> TABIZUCHO · YOUR TRAVEL COMPANION</p>
   <h1 id="home-title">
@@ -1362,6 +1373,8 @@ const initialCopiedPlanId = typeof history.state?.openCopiedPlan === "string" ? 
 if (initialCopiedPlanId) history.replaceState(null, "", location.href);
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {new URLSearchParams(location.search).has("shared-trip") ? <SharedTrip /> : <App initialPlanId={initialCopiedPlanId} />}
+    <React.Suspense fallback={<main className="route-loading" role="status">旅図帳を読み込んでいます…</main>}>
+      {new URLSearchParams(location.search).has("shared-trip") ? <SharedTrip /> : <App initialPlanId={initialCopiedPlanId} />}
+    </React.Suspense>
   </React.StrictMode>,
 );

@@ -1,4 +1,5 @@
 import { STORAGE_KEY, LEGACY_KEY, readChecklist, countVisited, saveChecklistVisit } from "./prefecture-check-data.mjs";
+import { matchesPrefectureQuery } from "./prefecture-search.mjs";
 
 const fieldset = document.getElementById("prefecture-fields");
 const inputs = [...fieldset.querySelectorAll("input[data-prefecture-id]")];
@@ -7,6 +8,38 @@ const total = document.getElementById("visited-count");
 const percent = document.getElementById("visited-percent");
 const progress = document.getElementById("visited-progress");
 const regionalCounts = [...document.querySelectorAll("[data-region-count]")];
+const searchInput = document.getElementById("prefecture-search-input");
+const clearSearch = document.getElementById("prefecture-search-clear");
+const searchResults = document.getElementById("prefecture-search-results");
+const regions = [...document.querySelectorAll(".check-region")];
+
+function applySearchFilter() {
+  const query = searchInput.value;
+  let matches = 0;
+  for (const region of regions) {
+    let regionMatches = 0;
+    for (const row of region.querySelectorAll("li:has(input[data-prefecture-id])")) {
+      const name = row.querySelector(".check-item span")?.textContent || "";
+      const visible = matchesPrefectureQuery(name, query);
+      row.hidden = !visible;
+      if (visible) { matches++; regionMatches++; }
+    }
+    region.hidden = regionMatches === 0;
+  }
+  clearSearch.disabled = !query;
+  searchResults.textContent = query.trim()
+    ? matches > 0 ? `${matches}県見つかりました。チェックして訪問済みにできます。` : "該当する都道府県がありません。別の名前で検索してください。"
+    : "47県表示中";
+}
+
+searchInput.addEventListener("input", applySearchFilter);
+clearSearch.addEventListener("click", () => { searchInput.value = ""; applySearchFilter(); searchInput.focus(); });
+document.querySelector(".region-jumps").addEventListener("click", event => {
+  if (event.target.closest('a[href^="#region-title"]') && searchInput.value) {
+    searchInput.value = "";
+    applySearchFilter();
+  }
+});
 
 function showRecords(records, message = "チェックを変更すると自動で保存されます。") {
   inputs.forEach((input) => {
@@ -23,6 +56,7 @@ function showRecords(records, message = "チェックを変更すると自動で
   fieldset.disabled = false;
   status.classList.remove("checklist-error");
   status.textContent = message;
+  applySearchFilter();
 }
 
 function refresh() {
