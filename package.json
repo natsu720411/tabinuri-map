@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --test tests/seo-structure.test.mjs tests/prefecture-check.test.mjs tests/home-redesign.test.mjs tests/site-ux.test.mjs tests/backup-photo.test.mjs tests/backup-settings.test.mjs tests/prefecture-search.test.mjs tests/runtime-safety.test.mjs tests/offline-ci.test.mjs tests/travel-goals.test.mjs tests/restore-backup.test.mjs tests/demo-mode.test.mjs tests/achievement-card.test.mjs tests/trip-*.test.mjs && vite build",
+    "build": "node --test tests/seo-structure.test.mjs tests/prefecture-check.test.mjs tests/home-redesign.test.mjs tests/site-ux.test.mjs tests/backup-photo.test.mjs tests/backup-settings.test.mjs tests/prefecture-search.test.mjs tests/runtime-safety.test.mjs tests/offline-ci.test.mjs tests/travel-goals.test.mjs tests/restore-backup.test.mjs tests/demo-mode.test.mjs tests/achievement-card.test.mjs tests/new-features.test.mjs tests/analytics-funnel.test.mjs tests/trip-*.test.mjs && vite build",
     "preview": "vite preview",
     "dev:api": "node scripts/dev-api.mjs",
     "check:gemini-model": "node scripts/check-gemini-model.mjs",

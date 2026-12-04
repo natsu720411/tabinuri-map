@@ -33,6 +33,7 @@ function applySearchFilter() {
 }
 
 searchInput.addEventListener("input", applySearchFilter);
+searchInput.addEventListener("change", () => { if (searchInput.value.trim()) { try { window.gtag?.("event", "prefecture_search_used", {source:"checklist"}); } catch {} } });
 clearSearch.addEventListener("click", () => { searchInput.value = ""; applySearchFilter(); searchInput.focus(); });
 document.querySelector(".region-jumps").addEventListener("click", event => {
   if (event.target.closest('a[href^="#region-title"]') && searchInput.value) {
