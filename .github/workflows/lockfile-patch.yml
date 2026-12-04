@@ -20,6 +20,8 @@ jobs:
           npm install -D --save-exact vite@7.3.8 --package-lock-only --ignore-scripts
           npm ci
           npm run build
+      - name: Inspect all audit advisories (dev included)
+        run: npm audit --audit-level=high || true
       - name: Audit production packages
         run: npm audit --omit=dev --audit-level=high
       - name: Commit patched lockfile to feature branch only
