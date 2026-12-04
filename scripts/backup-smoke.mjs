@@ -43,7 +43,14 @@ try {
  await page.locator('input[type="file"][accept*="json"]').setInputFiles({
   name:"tabizucho-sample.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(backup))
  });
- await page.getByText(/復元しました（写真 1枚）/).waitFor({timeout:15000});
+ // Successful restoration navigates to the map, so the transient backup status unmounts.
+ await page.waitForFunction(() => {
+   try {
+     const goal=localStorage.getItem("tabizucho_visit_goal_v1");
+     const memories=JSON.parse(localStorage.getItem("tabinuri.prefectureMemories.v1")||"{}");
+     return goal==="20" && memories[18]?.visited===true;
+   } catch { return false; }
+ },null,{timeout:15000});
  const restored=await page.evaluate(async()=>{
   const goal=localStorage.getItem("tabizucho_visit_goal_v1");
   const record=JSON.parse(localStorage.getItem("tabinuri.prefectureMemories.v1")||"{}");
