@@ -22,7 +22,8 @@ test("all 5 photo index views use revocable cover URLs", () => {
 
 test("the original backup and sharing workflows still mount", () => {
  const app=read("src/main.jsx");
- assert.ok(app.includes("onRestored={() => { setVisits(readVisits()); setView(\"map\"); }}"));
+ assert.ok(app.includes("onRestored={() => { setVisits(readVisits());"));
+ assert.ok(app.includes("setVisitGoal(VISIT_GOALS.includes(saved) ? saved : 47)"));
  assert.ok(app.includes("new URLSearchParams(location.search).has(\"shared-trip\")"));
  assert.ok(app.includes('createRoot(document.getElementById("root"))'));
  const plans=read("src/TripPlans.jsx");
