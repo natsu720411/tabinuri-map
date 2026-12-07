@@ -1321,6 +1321,7 @@ function App({ initialPlanId }) {
     <div className="home-feature"><h3>旅を振り返る</h3><p>旅行年表・タイムライン・ランキング・日本地図で振り返れます。旅マップを画像や文章で共有することもできます。</p></div>
   </div>
 </section>
+<section className="home-guide" aria-labelledby="travel-example-title"><h2 id="travel-example-title">旅行記録の作り方：北陸3県を訪れた例</h2><p>ここでは使い方を説明する架空の例です。過去の旅行を一度に思い出せなくても、訪問県から記録を始められます。</p><ol><li><strong>訪問県だけをまず残す</strong><p>例えば福井・石川・富山を旅行したときは、行った3県をチェックします。訪問日が思い出せない場合は、まず県だけを登録し、後から追記できます。</p></li><li><strong>思い出を県ごとに整理する</strong><p>福井で行った場所、石川で食べたものなど、県を開いて訪問日・写真・思い出を保存します。同じ県を再訪したときは以前の記録も確認してから追記します。</p></li><li><strong>次の旅行と振り返りにつなげる</strong><p>まだ行ったことのない県は「行きたい」に分け、候補として残します。旅行年表や訪問県数を見返せば、次に行きたい場所も考えやすくなります。</p></li></ol><p><a href="/prefecture-check.html">訪問県チェック</a> ／ <a href="/travel-record.html">写真付きの旅行記録</a> ／ <a href="/travel-timeline.html">旅行年表</a></p></section>
 <section className="home-guide home-journeys" aria-labelledby="home-steps-title">
   <p className="section-kicker">TWO WAYS TO START</p>
   <h2 id="home-steps-title">目的別・旅図帳の2つの使い方</h2>
