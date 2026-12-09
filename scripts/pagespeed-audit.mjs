@@ -2,7 +2,8 @@
 // If the anonymous API is rate-limited, the scheduled job reports the failure without publishing fictitious scores.
 const targets = [
   "https://tabinuri-map.vercel.app/",
-  "https://tabinuri-map.vercel.app/prefecture-check.html"
+  "https://tabinuri-map.vercel.app/prefecture-check.html",
+  "https://tabinuri-map.vercel.app/japan-map.html"
 ];
 const labels = {
   "largest-contentful-paint": "LCP",
