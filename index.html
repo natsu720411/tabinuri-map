@@ -1,182 +1,140 @@
 <!doctype html>
 <html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <!-- Google tag (gtag.js) -->
-    <script>
-      const pageParams = new URLSearchParams(location.search);
-      const isSharedTrip = pageParams.has('shared-trip');
-
-      // X campaign visitors should land directly in the quick prefecture-check flow.
-      if (!isSharedTrip && pageParams.get('utm_source') === 'x') {
-        let changed = false;
-        if (!pageParams.has('start')) {
-          pageParams.set('start', 'check');
-          changed = true;
-        }
-        if (!pageParams.has('from')) {
-          pageParams.set('from', 'x');
-          changed = true;
-        }
-        if (changed) {
-          const nextQuery = pageParams.toString();
-          history.replaceState(null, '', `${location.pathname}${nextQuery ? `?${nextQuery}` : ''}${location.hash}`);
-        }
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#f7f8f2"/>
+  <title>旅図帳｜行った都道府県を日本地図に記録・塗りつぶし</title>
+  <meta name="description" content="行った都道府県を日本地図で塗りつぶして、47都道府県の訪問数と達成率を記録。県名検索・チェックリスト付き。写真や思い出、旅のしおりも保存できる無料の旅図帳。会員登録不要。"/>
+  <meta name="robots" content="index,follow,max-image-preview:large"/>
+  <link rel="canonical" href="https://tabinuri-map.vercel.app/"/>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"/>
+  <link rel="apple-touch-icon" href="/favicon.png"/>
+  <link rel="manifest" href="/site.webmanifest"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:locale" content="ja_JP"/>
+  <meta property="og:site_name" content="旅図帳"/>
+  <meta property="og:title" content="旅図帳｜行った都道府県を日本地図で記録"/>
+  <meta property="og:description" content="行った県をタップして塗りつぶす、無料の旅行記録マップ。"/>
+  <meta property="og:url" content="https://tabinuri-map.vercel.app/"/>
+  <meta property="og:image" content="https://tabinuri-map.vercel.app/og-image.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <script>
+    // Preserve legacy deep links (including private shared itineraries) unchanged.
+    (() => {
+      const params = new URLSearchParams(location.search);
+      if (params.has("shared-trip") || params.has("start") || params.has("from") || params.has("openCopiedPlan") || params.get("utm_source")==="x") {
+        location.replace("/app.html" + location.search + location.hash);
       }
-
-      // Shared itineraries must not be sent to analytics through their URL.
-      if (isSharedTrip) {
-        const robots = document.createElement('meta');
-        robots.name = 'robots'; robots.content = 'noindex, nofollow';
-        document.head.appendChild(robots);
-      } else {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function(){dataLayer.push(arguments);};
-        gtag('js', new Date());
-        gtag('config', 'G-TLPNKXBB7T');
-        if (pageParams.get('utm_source') === 'x') {
-          gtag('event', 'x_landing_viewed', {
-            campaign: pageParams.get('utm_campaign') || 'unknown'
-          });
-        }
-        const tag = document.createElement('script');
-        tag.async = true;
-        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-TLPNKXBB7T';
-        document.head.appendChild(tag);
-      }
-    </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8f9f5" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="旅図帳" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
-    <meta
-      name="description"
-      content="旅行で行った場所を日本地図に記録できる無料Webアプリ「旅図帳」。行った都道府県、写真、訪問日、旅ログ、思い出を残して地図で振り返れます。会員登録・インストール不要。"
-    />
-    <title>旅図帳｜旅行で行った場所を日本地図に記録できる無料アプリ</title>
-    <link rel="canonical" href="https://tabinuri-map.vercel.app/" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta property="og:title" content="旅図帳｜旅行で行った場所を日本地図に記録できる無料アプリ" />
-    <meta property="og:site_name" content="旅図帳" />
-    <meta property="og:locale" content="ja_JP" />
-    <meta property="og:description" content="旅行で行った場所を日本地図に記録。行った県・写真・訪問日・旅ログ・思い出を残して振り返れる無料Webアプリ。" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://tabinuri-map.vercel.app/" />
-    <!-- 共有画像は public/og-image.png に配置・差し替えできます。 -->
-    <meta property="og:image" content="https://tabinuri-map.vercel.app/og-image.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="旅図帳｜旅行で行った場所を日本地図に記録できる無料アプリ" />
-    <meta name="twitter:description" content="日本地図に行った都道府県、写真、旅ログ、旅行の思い出を残せる無料Webアプリ。AI旅行計画や旅のしおり作成も使えます。" />
-    <meta name="twitter:image" content="https://tabinuri-map.vercel.app/og-image.png" />
-    <style>
-      .initial-content{max-width:920px;margin:0 auto;padding:48px 28px 64px;color:#293f36;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;line-height:1.8}
-      .initial-content h1{font-size:clamp(28px,5vw,44px);line-height:1.35;margin:0 0 18px}
-      .initial-content h2{font-size:22px;margin:34px 0 10px}
-      .initial-content p{margin:0 0 14px}
-      .initial-content ul{padding-left:1.4em}
-      .initial-links{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
-      .initial-links a{display:inline-block;padding:10px 14px;border:1px solid #cfdcc9;border-radius:10px;color:#356449;text-decoration:none;background:#f7faf5}
-      .initial-note{font-size:13px;color:#66766b}
-    </style>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://tabinuri-map.vercel.app/#website",
-            "url": "https://tabinuri-map.vercel.app/",
-            "name": "旅図帳",
-            "inLanguage": "ja"
-          },
-          {
-            "@type": "WebApplication",
-            "@id": "https://tabinuri-map.vercel.app/#app",
-            "url": "https://tabinuri-map.vercel.app/",
-            "name": "旅図帳",
-            "description": "旅行で行った場所を日本地図に記録し、行った都道府県、写真、旅ログ、旅行の思い出を残して振り返れる無料Webアプリ。",
-            "applicationCategory": "TravelApplication",
-            "operatingSystem": "Web",
-            "browserRequirements": "JavaScript",
-            "isAccessibleForFree": true,
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "JPY"
-            },
-            "featureList": [
-              "日本地図への訪問記録",
-              "AIによる旅行旅程の提案",
-              "旅のしおり共有",
-              "旅行中のチェックインと旅ログ",
-              "写真と思い出の保存",
-              "旅行後の旅のまとめ"
-            ],
-            "inLanguage": "ja"
-          }
-        ]
-      }
-    </script>
-  </head>
-  <body>
-    <div id="root">
-      <main class="initial-content">
-        <p>無料の旅行記録Webアプリ</p>
-        <h1>旅行の計画も、日本地図の旅の記録も。無料Webアプリ「旅図帳」</h1>
-        <p>旅図帳（たびずちょう）は、これからの旅程を作り、行った都道府県を日本地図に記録できる無料Webアプリです。旅のしおり・訪問日・写真・思い出をまとめて振り返れます。会員登録・インストールは不要です。</p>
-        <section aria-labelledby="initial-start-title">
-          <h2 id="initial-start-title">目的に合わせて始められます</h2>
-          <p><strong>過去の旅を残す：</strong>行った県をチェックして地図に色を付け、後から写真や思い出を追加できます。</p>
-          <p><strong>これから旅に出る：</strong>行き先や日程を考え、旅のしおりを作って共有できます。</p>
-        </section>
-
-        <div class="initial-links" aria-label="旅図帳を使う">
-          <a href="/?start=check">行った県をかんたんチェック</a>
-          <a href="/japan-map.html">日本地図で行った県を塗りつぶす</a>
-          <a href="/prefecture-check.html">47都道府県チェックリスト</a>
-          <a href="/demo.html">保存されないお試しモード</a>
-          <a href="/travel-record.html">旅行日記・旅ログを残す</a>
+    })();
+  </script>
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"WebSite","@id":"https://tabinuri-map.vercel.app/#website","url":"https://tabinuri-map.vercel.app/","name":"旅図帳","inLanguage":"ja"},
+      {"@type":"WebApplication","@id":"https://tabinuri-map.vercel.app/#application","url":"https://tabinuri-map.vercel.app/","name":"旅図帳","applicationCategory":"TravelApplication","operatingSystem":"Web","isAccessibleForFree":true,"description":"47都道府県を日本地図でチェックし、訪問県数と達成率を記録できる無料Webアプリ。"}
+    ]}
+  </script>
+  <link rel="stylesheet" href="/src/v2-home.css"/>
+</head>
+<body>
+  <header class="v2-header">
+    <a class="v2-brand" href="/" aria-label="旅図帳トップページ">旅図帳<span class="brand-suffix"> / たびずちょう</span></a>
+    <nav aria-label="メインメニュー">
+      <a href="#travel-map">日本地図</a>
+      <a href="#prefecture-checklist">都道府県一覧</a>
+      <a href="/app.html?start=plan">旅行計画</a>
+      <a href="/app.html">写真・旅ログ</a>
+    </nav>
+  </header>
+  <main>
+    <section class="v2-hero">
+      <div class="v2-hero-copy">
+        <p class="v2-eyebrow">YOUR JAPAN TRAVEL MAP</p>
+        <h1>行った都道府県を、<br/><em>日本地図に残そう。</em></h1>
+        <p class="v2-lead">旅行で行った県をタップして塗りつぶすだけ。47都道府県の訪問記録が、あなたの旅の地図になります。</p>
+        <p class="v2-promise">会員登録不要 · 無料 · この端末に自動保存</p>
+        <div class="v2-hero-actions">
+          <a class="v2-primary" href="#travel-map">日本地図で記録する <span aria-hidden="true">↓</span></a>
+          <a class="v2-secondary" href="#prefecture-checklist">県名からチェック <span aria-hidden="true">→</span></a>
         </div>
-
-        <section>
-          <h2>旅図帳でできること</h2>
-          <ul>
-            <li>旅行で行った都道府県を日本地図に記録して、訪問県数を確認する</li>
-            <li>県ごとに訪問日・写真・思い出・食べたもの・おすすめスポットを残す</li>
-            <li>行きたい県や候補スポットをメモして、次の旅行計画につなげる</li>
-            <li>AIで旅行プランを作り、旅のしおりとして共有する</li>
-            <li>旅行中の予定・チェックイン・旅ログを記録し、旅行後に思い出へ保存する</li>
-            <li>行った県を塗った旅マップや旅行年表で、これまでの旅を振り返る</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>旅行前から旅行後まで、ひとつにつなげて記録</h2>
-          <p>「行きたい」をメモするところから、旅の計画、旅行中の記録、旅行後の思い出保存までを旅図帳の中でつなげられます。過去に行った場所を登録して、自分だけの旅行記録地図を作る使い方もできます。</p>
-          <div class="initial-links" aria-label="旅図帳の主な機能">
-            <a href="/travel-wishlist.html">行きたい場所リスト</a>
-            <a href="/travel-itinerary.html">旅のしおり</a>
-            <a href="/ai-trip-planner.html">AI旅行計画</a>
-            <a href="/travel-timeline.html">旅行年表</a>
-            <a href="/travel-map-share.html">旅マップ共有</a>
-            <a href="/how-to-use.html">詳しい使い方</a>
+      </div>
+      <aside class="v2-hero-metric" aria-label="訪問記録の達成状況">
+        <span class="metric-eyebrow">YOUR PROGRESS</span>
+        <div class="v2-countline"><strong id="v2-visited-count" aria-live="polite">—</strong><span>/ 47 <small>都道府県</small></span></div>
+        <progress id="v2-visit-progress" value="0" max="47" aria-label="47都道府県の訪問達成数"></progress>
+        <p><strong id="v2-visited-percent">—%</strong> 達成 · <span id="v2-remaining">あと—県</span></p>
+        <p class="metric-note">登録した県は、写真や思い出の記録画面でも共通して利用できます。</p>
+      </aside>
+    </section>
+    <section class="v2-workspace" id="travel-map" aria-labelledby="map-heading">
+      <div class="v2-section-heading">
+        <div><p class="v2-eyebrow">01 / MAP YOUR MEMORIES</p><h2 id="map-heading">あなたの日本地図</h2></div>
+        <span class="v2-map-help">県を選ぶと訪問済みに切り替わります</span>
+      </div>
+      <div class="v2-workspace-grid">
+        <div class="v2-map-card">
+          <div class="v2-map-top"><span class="v2-map-key"><i></i>未訪問 <i class="visited"></i>訪問済み</span><span>沖縄は左上に表示</span></div>
+          <div id="v2-map-scroll" class="v2-map-scroll" tabindex="0" aria-label="日本地図。スマホでは横にスクロールできます">
+            <svg id="v2-map-svg" viewBox="0 0 800 760" role="group" aria-labelledby="v2-map-svg-title v2-map-svg-desc" xmlns="http://www.w3.org/2000/svg">
+              <title id="v2-map-svg-title">訪問した都道府県を塗る日本地図</title>
+              <desc id="v2-map-svg-desc">県をクリックするか、下の47都道府県一覧から選択します。タブキーでも地図の県を選べます。</desc>
+              <path class="v2-inset" d="M50 290h210l35-35V100"/>
+              <text class="v2-map-label" x="65" y="105">沖縄</text>
+            </svg>
           </div>
-        </section>
-
-        <section aria-labelledby="travel-example-title"><h2 id="travel-example-title">旅行記録の作り方：北陸3県を訪れた例</h2><p>ここでは使い方を説明する架空の例です。過去の旅行を一度に思い出せなくても、訪問県から記録を始められます。</p><ol><li><strong>訪問県だけをまず残す</strong><p>例えば福井・石川・富山を旅行したときは、行った3県をチェックします。訪問日が思い出せない場合は、まず県だけを登録し、後から追記できます。</p></li><li><strong>思い出を県ごとに整理する</strong><p>福井で行った場所、石川で食べたものなど、県を開いて訪問日・写真・思い出を保存します。同じ県を再訪したときは以前の記録も確認してから追記します。</p></li><li><strong>次の旅行と振り返りにつなげる</strong><p>まだ行ったことのない県は「行きたい」に分け、候補として残します。旅行年表や訪問県数を見返せば、次に行きたい場所も考えやすくなります。</p></li></ol><p><a href="/prefecture-check.html">訪問県チェック</a> ／ <a href="/travel-record.html">写真付きの旅行記録</a> ／ <a href="/travel-timeline.html">旅行年表</a></p></section>
-        <section aria-labelledby="initial-data-title">
-          <h2 id="initial-data-title">旅行記録の保存について</h2>
-          <p>旅行記録と写真は利用中のブラウザに保存され、別の端末への自動同期はありません。大切な思い出はアプリの「データ管理」からバックアップできます。</p>
-        </section>
-        <p class="initial-note">JavaScriptが有効なブラウザでは、この案内のあとに旅図帳の操作画面が表示されます。</p>
-      </main>
-    </div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+          <div class="v2-map-footer">
+            <span>地図が小さくて押しにくいときは県名検索が便利です。</span>
+            <a href="#prefecture-checklist">都道府県一覧へ</a>
+          </div>
+        </div>
+        <aside class="v2-side-panel" id="prefecture-checklist">
+          <div class="v2-side-head"><p class="v2-eyebrow">02 / CHECK YOUR PLACES</p><h2>47都道府県チェックリスト</h2><p>行った県にチェック。地図と同時に更新されます。</p></div>
+          <label class="v2-search-label" for="v2-prefecture-search">都道府県を検索</label>
+          <div class="v2-search-wrap"><input id="v2-prefecture-search" type="search" placeholder="県名を入力（例：福井、愛知）" autocomplete="off"/><button type="button" id="v2-search-clear">消去</button></div>
+          <div class="v2-filter-buttons" role="group" aria-label="一覧の絞り込み">
+            <button type="button" class="selected" data-filter="all" aria-pressed="true">すべて</button>
+            <button type="button" data-filter="visited" aria-pressed="false">訪問済み</button>
+            <button type="button" data-filter="remaining" aria-pressed="false">未訪問</button>
+          </div>
+          <p id="v2-filter-status" role="status" aria-live="polite">47県表示中</p>
+          <fieldset id="v2-prefecture-fields" disabled><legend class="sr-only">行ったことのある県を選ぶ</legend>
+            <div class="v2-list-scroll"><section class="v2-region" aria-labelledby="region-1"><h3 id="region-1">北海道・東北 <small class="region-progress" data-region-ids="1,2,3,4,5,6,7">0/7</small></h3><div class="v2-items"><label class="v2-item" data-row-id="1"><input type="checkbox" data-prefecture-id="1" /><span>北海道</span></label><label class="v2-item" data-row-id="2"><input type="checkbox" data-prefecture-id="2" /><span>青森県</span></label><label class="v2-item" data-row-id="3"><input type="checkbox" data-prefecture-id="3" /><span>岩手県</span></label><label class="v2-item" data-row-id="4"><input type="checkbox" data-prefecture-id="4" /><span>宮城県</span></label><label class="v2-item" data-row-id="5"><input type="checkbox" data-prefecture-id="5" /><span>秋田県</span></label><label class="v2-item" data-row-id="6"><input type="checkbox" data-prefecture-id="6" /><span>山形県</span></label><label class="v2-item" data-row-id="7"><input type="checkbox" data-prefecture-id="7" /><span>福島県</span></label></div></section>
+<section class="v2-region" aria-labelledby="region-2"><h3 id="region-2">関東 <small class="region-progress" data-region-ids="8,9,10,11,12,13,14">0/7</small></h3><div class="v2-items"><label class="v2-item" data-row-id="8"><input type="checkbox" data-prefecture-id="8" /><span>茨城県</span></label><label class="v2-item" data-row-id="9"><input type="checkbox" data-prefecture-id="9" /><span>栃木県</span></label><label class="v2-item" data-row-id="10"><input type="checkbox" data-prefecture-id="10" /><span>群馬県</span></label><label class="v2-item" data-row-id="11"><input type="checkbox" data-prefecture-id="11" /><span>埼玉県</span></label><label class="v2-item" data-row-id="12"><input type="checkbox" data-prefecture-id="12" /><span>千葉県</span></label><label class="v2-item" data-row-id="13"><input type="checkbox" data-prefecture-id="13" /><span>東京都</span></label><label class="v2-item" data-row-id="14"><input type="checkbox" data-prefecture-id="14" /><span>神奈川県</span></label></div></section>
+<section class="v2-region" aria-labelledby="region-3"><h3 id="region-3">中部 <small class="region-progress" data-region-ids="15,16,17,18,19,20,21,22,23">0/9</small></h3><div class="v2-items"><label class="v2-item" data-row-id="15"><input type="checkbox" data-prefecture-id="15" /><span>新潟県</span></label><label class="v2-item" data-row-id="16"><input type="checkbox" data-prefecture-id="16" /><span>富山県</span></label><label class="v2-item" data-row-id="17"><input type="checkbox" data-prefecture-id="17" /><span>石川県</span></label><label class="v2-item" data-row-id="18"><input type="checkbox" data-prefecture-id="18" /><span>福井県</span></label><label class="v2-item" data-row-id="19"><input type="checkbox" data-prefecture-id="19" /><span>山梨県</span></label><label class="v2-item" data-row-id="20"><input type="checkbox" data-prefecture-id="20" /><span>長野県</span></label><label class="v2-item" data-row-id="21"><input type="checkbox" data-prefecture-id="21" /><span>岐阜県</span></label><label class="v2-item" data-row-id="22"><input type="checkbox" data-prefecture-id="22" /><span>静岡県</span></label><label class="v2-item" data-row-id="23"><input type="checkbox" data-prefecture-id="23" /><span>愛知県</span></label></div></section>
+<section class="v2-region" aria-labelledby="region-4"><h3 id="region-4">近畿 <small class="region-progress" data-region-ids="24,25,26,27,28,29,30">0/7</small></h3><div class="v2-items"><label class="v2-item" data-row-id="24"><input type="checkbox" data-prefecture-id="24" /><span>三重県</span></label><label class="v2-item" data-row-id="25"><input type="checkbox" data-prefecture-id="25" /><span>滋賀県</span></label><label class="v2-item" data-row-id="26"><input type="checkbox" data-prefecture-id="26" /><span>京都府</span></label><label class="v2-item" data-row-id="27"><input type="checkbox" data-prefecture-id="27" /><span>大阪府</span></label><label class="v2-item" data-row-id="28"><input type="checkbox" data-prefecture-id="28" /><span>兵庫県</span></label><label class="v2-item" data-row-id="29"><input type="checkbox" data-prefecture-id="29" /><span>奈良県</span></label><label class="v2-item" data-row-id="30"><input type="checkbox" data-prefecture-id="30" /><span>和歌山県</span></label></div></section>
+<section class="v2-region" aria-labelledby="region-5"><h3 id="region-5">中国 <small class="region-progress" data-region-ids="31,32,33,34,35">0/5</small></h3><div class="v2-items"><label class="v2-item" data-row-id="31"><input type="checkbox" data-prefecture-id="31" /><span>鳥取県</span></label><label class="v2-item" data-row-id="32"><input type="checkbox" data-prefecture-id="32" /><span>島根県</span></label><label class="v2-item" data-row-id="33"><input type="checkbox" data-prefecture-id="33" /><span>岡山県</span></label><label class="v2-item" data-row-id="34"><input type="checkbox" data-prefecture-id="34" /><span>広島県</span></label><label class="v2-item" data-row-id="35"><input type="checkbox" data-prefecture-id="35" /><span>山口県</span></label></div></section>
+<section class="v2-region" aria-labelledby="region-6"><h3 id="region-6">四国 <small class="region-progress" data-region-ids="36,37,38,39">0/4</small></h3><div class="v2-items"><label class="v2-item" data-row-id="36"><input type="checkbox" data-prefecture-id="36" /><span>徳島県</span></label><label class="v2-item" data-row-id="37"><input type="checkbox" data-prefecture-id="37" /><span>香川県</span></label><label class="v2-item" data-row-id="38"><input type="checkbox" data-prefecture-id="38" /><span>愛媛県</span></label><label class="v2-item" data-row-id="39"><input type="checkbox" data-prefecture-id="39" /><span>高知県</span></label></div></section>
+<section class="v2-region" aria-labelledby="region-7"><h3 id="region-7">九州・沖縄 <small class="region-progress" data-region-ids="40,41,42,43,44,45,46,47">0/8</small></h3><div class="v2-items"><label class="v2-item" data-row-id="40"><input type="checkbox" data-prefecture-id="40" /><span>福岡県</span></label><label class="v2-item" data-row-id="41"><input type="checkbox" data-prefecture-id="41" /><span>佐賀県</span></label><label class="v2-item" data-row-id="42"><input type="checkbox" data-prefecture-id="42" /><span>長崎県</span></label><label class="v2-item" data-row-id="43"><input type="checkbox" data-prefecture-id="43" /><span>熊本県</span></label><label class="v2-item" data-row-id="44"><input type="checkbox" data-prefecture-id="44" /><span>大分県</span></label><label class="v2-item" data-row-id="45"><input type="checkbox" data-prefecture-id="45" /><span>宮崎県</span></label><label class="v2-item" data-row-id="46"><input type="checkbox" data-prefecture-id="46" /><span>鹿児島県</span></label><label class="v2-item" data-row-id="47"><input type="checkbox" data-prefecture-id="47" /><span>沖縄県</span></label></div></section></div>
+          </fieldset>
+          <div class="v2-side-footer"><a href="/prefecture-check.html">地方別の詳しいチェックリスト</a></div>
+        </aside>
+      </div>
+      <p class="v2-save-status" id="v2-save-status" role="status" aria-live="polite">訪問データを読み込んでいます。</p>
+    </section>
+    <section class="v2-after" aria-labelledby="more-title">
+      <div class="v2-section-heading"><div><p class="v2-eyebrow">KEEP YOUR STORIES</p><h2 id="more-title">旅の続きは、ここから。</h2></div></div>
+      <div class="v2-feature-grid">
+        <a href="/app.html"><span class="feature-icon">↗</span><h3>写真・思い出を残す</h3><p>県を選んで訪問日、写真、旅のメモを保存。</p><span>記録画面を開く →</span></a>
+        <a href="/app.html?start=plan"><span class="feature-icon">✳</span><h3>旅のしおりを作る</h3><p>行き先、日程、予定をまとめて共有。</p><span>旅行計画を作る →</span></a>
+        <a href="/demo.html"><span class="feature-icon">◎</span><h3>保存しないお試し体験</h3><p>まずはサンプルの訪問県で操作を試せます。</p><span>お試しを開く →</span></a>
+      </div>
+    </section>
+    <section class="v2-explain" aria-labelledby="how-to-title">
+      <div><p class="v2-eyebrow">HOW IT WORKS</p><h2 id="how-to-title">行った県から、あなただけの旅行記録へ。</h2></div>
+      <ol>
+        <li><strong>県を選ぶ</strong><span>地図をタップ、または都道府県一覧からチェックします。</span></li>
+        <li><strong>地図が変わる</strong><span>訪問した県が色付きになり、全国制覇までの進捗を確認できます。</span></li>
+        <li><strong>思い出を残す</strong><span>記録画面で訪問日、写真、旅のメモを追加できます。</span></li>
+      </ol>
+      <p>チェック結果は使用中のブラウザ内に保存されます。別端末には自動同期されません。端末変更前には<a href="/app.html">データ管理</a>からバックアップしてください。</p>
+    </section>
+    <section class="v2-extra" aria-labelledby="feature-guides">
+      <h2 id="feature-guides">旅図帳の便利な使い方</h2>
+      <p><a href="/japan-map.html">日本地図で行った県を塗りつぶす方法</a> · <a href="/travel-record.html">旅行日記・旅ログ</a> · <a href="/how-to-use.html">詳しい使い方</a></p>
+    </section>
+  </main>
+  <footer class="v2-footer"><div><a class="v2-brand" href="/">旅図帳</a><p>旅先の記憶を、ひとつずつ。</p></div><nav aria-label="サイト情報"><a href="/about.html">運営者情報</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a><a href="/app.html">従来の記録画面</a></nav></footer>
+  <noscript><p class="v2-noscript">このページの日本地図とチェック機能にはJavaScriptが必要です。県名一覧は表示できますが、記録するにはJavaScriptを有効にしてください。</p></noscript>
+  <script type="module" src="/src/v2-home.js"></script>
+</body>
 </html>

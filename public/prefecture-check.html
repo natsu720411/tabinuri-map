@@ -106,7 +106,7 @@
       body { margin: 0; background: #f8f9f5; color: #293f36; font-family: "Noto Sans JP", system-ui, sans-serif; line-height: 1.9; }
       a { color: #427859; text-underline-offset: 4px; overflow-wrap: anywhere; }
       a:focus-visible { outline: 3px solid #217453; outline-offset: 4px; }
-      header, main, footer { width: min(100%, 800px); margin: auto; padding: 24px 16px; }
+      header, main, footer { width: min(100%, 960px); margin: auto; padding: 24px 16px; }
       .brand { font-size: 24px; font-weight: 800; text-decoration: none; }
       article { padding: 32px; background: #fff; border: 1px solid #e2e8df; border-radius: 20px; overflow-wrap: anywhere; }
       .kicker { color: #65766b; font-size: 12px; letter-spacing: .12em; }
@@ -127,6 +127,10 @@
       .related-links li { margin: 0; }
       .related-links a { display: block; height: 100%; padding: 14px; border: 1px solid #dfe7dc; border-radius: 12px; background: #f8faf7; text-decoration: none; font-weight: 700; }
       .related-links small { display: block; margin-top: 4px; color: #65766b; font-weight: 400; line-height: 1.6; }
+      #prefecture-list-title { font-size: clamp(21px,4vw,26px); color: #265c40; }
+      .prefecture-search { position: relative; }
+      .check-summary { background: linear-gradient(115deg,#e8f3e7,#f7faf4); }
+      #prefecture-fields { scroll-margin-top: 20px; }
       .prefecture-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 20px; }
       .prefecture-groups section { margin: 0; padding: 14px 15px; border: 1px solid #dde6da; border-radius: 14px; background: #f8faf7; }
       .prefecture-groups h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 12px; color: #365947; font-size: 15px; }
@@ -173,14 +177,9 @@
         <p class="kicker">PREFECTURE CHECK</p>
         <h1 id="check-title">47都道府県チェックリスト｜行った県をその場で記録</h1>
         <p>行ったことのある県を、下の47都道府県チェックリストから直接選べます。チェックした内容はその場で保存され、訪問県数や達成率を自動集計。<a href="/">旅図帳の日本地図</a>でも同じ記録を表示できます。</p>
-        <section>
-          <h2>都道府県チェックリストで行った県を整理</h2>
-          <p>このページでは地方ごとの県名を見ながら、訪問済みをその場でチェックできます。選んだ県は旅図帳の日本地図にも反映されるので、行った場所と未訪問の場所を整理しやすくなります。</p>
-          <p>都道府県のチェックリストを作るつもりで、まずは確かに覚えている県から登録しましょう。通過しただけの県を含めるか、観光した県だけにするかは、自分なりの基準を決めておくと後で見返しやすくなります。</p>
-        </section>
         <section aria-labelledby="prefecture-list-title">
-          <h2 id="prefecture-list-title">47都道府県チェックリスト</h2>
-          <p>行ったことのある県にチェックを入れると、自動保存され、<a href="/">旅図帳の日本地図</a>にも反映されます。同じ端末・ブラウザで利用してください。</p>
+          <h2 id="prefecture-list-title">47都道府県チェックリストをすぐに使う</h2>
+          <p>訪問した県にチェックを入れると自動保存されます。<a href="/">日本地図からも直接選べます</a>。同じ端末・ブラウザの記録と共有します。</p>
           <div class="check-summary" aria-label="訪問県の達成状況">
             <strong><span id="visited-count" aria-live="polite">—</span> / 47県</strong>
             <span>訪問済み <span id="visited-percent">—</span>%</span>
@@ -298,7 +297,12 @@
           <p class="checklist-note">チェックを外すと未訪問に戻ります。訪問日・写真・旅ログなど、すでに保存したほかの情報は変更しません。写真や詳しい思い出の追加は<a href="/">日本地図の各県の詳細</a>から行えます。</p>
           <p><a class="cta" href="/">日本地図で訪問済みの県を見る</a></p>
         </section>
-                <section aria-labelledby="check-to-map-title">
+                <section>
+          <h2>都道府県チェックリストで行った県を整理</h2>
+          <p>このページでは地方ごとの県名を見ながら、訪問済みをその場でチェックできます。選んだ県は旅図帳の日本地図にも反映されるので、行った場所と未訪問の場所を整理しやすくなります。</p>
+          <p>都道府県のチェックリストを作るつもりで、まずは確かに覚えている県から登録しましょう。通過しただけの県を含めるか、観光した県だけにするかは、自分なりの基準を決めておくと後で見返しやすくなります。</p>
+        </section>
+        <section aria-labelledby="check-to-map-title">
           <h2 id="check-to-map-title">チェックした訪問県は日本地図にも反映</h2>
           <p>このページで保存した県は、<a href="/">旅図帳の日本地図</a>にも色付きで表示されます。日本地図から訪問日や写真、思い出を追加することもできます。記録はブラウザ内に保存され、別の端末へは自動同期されません。</p>
         </section>

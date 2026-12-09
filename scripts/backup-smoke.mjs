@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {chromium} from "playwright";
 
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true, channel:"chrome"});
 const context=await browser.newContext({viewport:{width:375,height:812},acceptDownloads:true});
 const page=await context.newPage();
 const base="http://127.0.0.1:4173";
 try {
- await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+ await page.goto(base+"/app.html",{waitUntil:"domcontentloaded"});
  await page.locator(".intro-primary").waitFor({timeout:20000});
  await page.evaluate(async ()=>{
   localStorage.setItem("tabinuri.prefectureMemories.v1",JSON.stringify({18:{visited:true,memory:"テストデータ"}}));

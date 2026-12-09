@@ -1,7 +1,7 @@
 name: App integrity and mobile SEO checks
 on:
   push:
-    branches: [main]
+    branches: [main, redesign/map-first-20261209]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -41,7 +41,7 @@ jobs:
       - name: Prepare headless Chrome
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          google-chrome --version
       - name: Build static app
         run: npm run build
       - name: Mobile browser smoke test
