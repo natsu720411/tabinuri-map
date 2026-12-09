@@ -1,6 +1,6 @@
-const CACHE_NAME = "tabizucho-offline-v2";
+const CACHE_NAME = "tabizucho-offline-v3";
 const CACHE_PREFIX = "tabizucho-offline-";
-const CORE_FILES = ["/", "/offline.html", "/site.webmanifest", "/favicon.png", "/favicon-48.png"];
+const CORE_FILES = ["/", "/offline.html", "/prefecture-check.html", "/site.webmanifest", "/favicon.png", "/favicon-48.png"];
 
 function cacheable(request) {
   const url = new URL(request.url);

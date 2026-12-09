@@ -514,7 +514,7 @@ function App({ initialPlanId }) {
   const [summaryPlan, setSummaryPlan] = useState(null);
   const [shareSiteMessage, setShareSiteMessage] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
-  const [view, setView] = useState(initialPlanId || requestedStart === "plan" ? "plans" : "map");
+  const [view, setView] = useState(initialPlanId || requestedStart === "plan" ? "plans" : requestedStart === "backup" ? "backup" : "map");
   useEffect(() => {
     trackEvent("app_tab_view", { source: "navigation", action: view });
   }, [view]);

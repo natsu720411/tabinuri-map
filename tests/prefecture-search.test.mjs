@@ -28,7 +28,7 @@ test("SEO pages serve separate actions without duplicating the same tool", () =>
   const guide = read("public/japan-map.html");
   const checklist = read("public/prefecture-check.html");
   assert.ok(challenge.includes('href="/prefecture-check.html"'));
-  assert.ok(guide.includes('href="/?start=check&from=japan_map"'));
+  assert.ok(guide.includes('href="/#travel-map"'));
   assert.ok(checklist.includes('id="prefecture-fields"'));
   const titles = [challenge, guide, checklist].map(text => text.match(/<title>([^<]+)<\/title>/)?.[1]);
   assert.equal(new Set(titles).size, 3);

@@ -36,6 +36,22 @@ try {
   await page.goto(base+"/");
   await page.locator("#v2-prefecture-fields:not([disabled])").waitFor({timeout:15000});
   assert.equal(await page.locator("#v2-visited-count").innerText(),"2");
+  // Verify map zoom and a real downloaded PNG image in the disposable browser.
+  await page.locator("#v2-map-zoom-in").click();
+  assert.equal(await page.locator("#v2-map-zoom-status").innerText(),"125%");
+  await page.locator("#v2-map-zoom-out").click();
+  assert.equal(await page.locator("#v2-map-zoom-status").innerText(),"100%");
+  const downloadPromise=page.waitForEvent("download");
+  await page.locator("#v2-map-download").click();
+  const download=await downloadPromise;
+  assert.equal(download.suggestedFilename(),"tabizucho-my-japan-map.png");
+  const {readFile}=await import("node:fs/promises");
+  const png=await readFile(await download.path());
+  assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  await page.locator("#v2-backup-cta").click();
+  await page.locator("#data-backup-title").waitFor({state:"visible",timeout:15000});
+  await page.goto(base+"/");
+  await page.locator("#v2-prefecture-fields:not([disabled])").waitFor({timeout:15000});
   for (const width of [320,375,768]) {
     await page.setViewportSize({width,height:812});
     const fullWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
@@ -59,6 +75,15 @@ try {
   assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),beforeKeys);
   await page.reload();
   assert.ok((await page.locator("#demo-count").innerText()).includes("4 / 47"));
+  // A newly installed PWA must reload the map when the network is unavailable.
+  await page.goto(base+"/");
+  await page.locator("#v2-prefecture-fields:not([disabled])").waitFor({timeout:15000});
+  await page.evaluate(async()=>navigator.serviceWorker?.ready);
+  await context.setOffline(true);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.locator("#v2-prefecture-fields:not([disabled])").waitFor({timeout:15000});
+  assert.equal(await page.locator("#v2-visited-count").innerText(),"2");
+  await context.setOffline(false);
   assert.deepEqual(errors,[]);
   console.log("Mobile browser smoke passed: lightweight map-first homepage, shared checklist, legacy plan link, old deep link and demo.");
 } catch(error) {

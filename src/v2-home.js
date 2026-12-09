@@ -4,6 +4,30 @@ import { readChecklist, saveChecklistVisit, countVisited, STORAGE_KEY, LEGACY_KE
 const svgNS = "http://www.w3.org/2000/svg";
 const svg = document.getElementById("v2-map-svg");
 const fields = document.getElementById("v2-prefecture-fields");
+const mapSvg=document.getElementById("v2-map-svg");
+const zoomIn=document.getElementById("v2-map-zoom-in");
+const zoomOut=document.getElementById("v2-map-zoom-out");
+const zoomLabel=document.getElementById("v2-map-zoom-status");
+const exportStatus=document.getElementById("v2-export-status");
+let mapZoom=1;
+let baseMapWidth=0;
+function zoomMap(delta) {
+  if (!baseMapWidth) baseMapWidth=mapSvg.getBoundingClientRect().width;
+  mapZoom=Math.min(2,Math.max(1,Math.round((mapZoom+delta)*4)/4));
+  mapSvg.style.width=mapZoom===1?"":Math.round(baseMapWidth*mapZoom)+"px";
+  mapSvg.style.minWidth=mapZoom===1?"":Math.round(baseMapWidth*mapZoom)+"px";
+  zoomLabel.textContent=Math.round(mapZoom*100)+"%";
+  zoomIn.disabled=mapZoom>=2;
+  zoomOut.disabled=mapZoom<=1;
+  try { window.gtag?.("event","map_zoom_changed",{source:"home"}); } catch {}
+}
+zoomIn.addEventListener("click",()=>zoomMap(.25));
+zoomOut.addEventListener("click",()=>zoomMap(-.25));
+window.addEventListener("resize",()=>{ if(mapZoom===1)baseMapWidth=0; });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+}
+
 const inputs = [...fields.querySelectorAll("input[data-prefecture-id]")];
 const search = document.getElementById("v2-prefecture-search");
 const status = document.getElementById("v2-save-status");
@@ -128,3 +152,33 @@ window.addEventListener("storage", event => { if (event.key === STORAGE_KEY || e
 window.addEventListener("pageshow", () => refresh());
 window.addEventListener("focus", () => refresh());
 refresh();
+
+function safeEvent(name, values={}) { try { window.gtag?.("event",name,values); } catch {} }
+let mapExportBusy=false;
+async function exportMap(share) {
+  if (!isReady || mapExportBusy) return;
+  mapExportBusy=true;
+  const download=document.getElementById("v2-map-download");
+  const shareButton=document.getElementById("v2-map-share");
+  download.disabled=true;shareButton.disabled=true;
+  exportStatus.textContent="画像を作成しています…";
+  try {
+    const {createMapPng,downloadPng,shareMapPng}=await import("./mapImage.mjs");
+    const png=await createMapPng(prefectures,currentRecords);
+    if (share) {
+      const native=await shareMapPng(png,countVisited(currentRecords));
+      exportStatus.textContent=native?"共有画面を開きました。":"画像を保存しました。SNSに添付して共有できます。";
+      safeEvent("map_image_shared",{source:"home",result:native?"native":"download"});
+    } else {
+      downloadPng(png);
+      exportStatus.textContent="地図をPNG画像で保存しました。";
+      safeEvent("map_image_saved",{source:"home"});
+    }
+  } catch(error) {
+    exportStatus.textContent=error?.name==="AbortError"?"共有をキャンセルしました。":"画像を作成できませんでした。別のブラウザでお試しください。";
+  } finally {mapExportBusy=false;download.disabled=false;shareButton.disabled=false;}
+}
+document.getElementById("v2-map-download").addEventListener("click",()=>exportMap(false));
+document.getElementById("v2-map-share").addEventListener("click",()=>exportMap(true));
+document.getElementById("v2-backup-cta").addEventListener("click",()=>safeEvent("home_backup_opened",{source:"home"}));
+search.addEventListener("change",()=>{if(search.value.trim())safeEvent("prefecture_search_used",{source:"home"});});

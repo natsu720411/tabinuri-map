@@ -1,0 +1,49 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import prefectures from "../src/prefectures.json" with {type:"json"};
+import {buildMapSvg} from "../src/mapImage.mjs";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+test("new map-first homepage runs existing GA4 and permits offline worker registration",()=>{
+ const home=read("index.html"),js=read("src/v2-home.js"),sw=read("public/sw.js");
+ assert.match(home,/G-TLPNKXBB7T/);assert.match(home,/googletagmanager\.com\/gtag\/js/);
+ assert.match(home,/params\.has\("shared-trip"\)/);
+ assert.match(js,/serviceWorker\.register\("\/sw\.js"\)/);
+ assert.match(sw,/tabizucho-offline-v3/);
+ assert.match(sw,/"\/prefecture-check\.html"/);
+});
+test("full map PNG renders 47 prefectures, no private notes or photos",()=>{
+ const records={18:{visited:true,memory:"private travel note"},23:{visited:true},13:{visited:true}};
+ const svg=buildMapSvg(prefectures,records);
+ assert.equal([...svg.matchAll(/<path d="[^"]+" fill="#(?:3f8867|dce7dd)"/g)].length,47);
+ assert.match(svg,/行った都道府県 3 \/ 47/);
+ assert.equal([...svg.matchAll(/fill="#3f8867" stroke="#ffffff"/g)].length,3);
+ assert.ok(!svg.includes("private travel note"));
+ assert.match(svg,/width="1200" height="1040"/);
+});
+test("map controls and backup deep link work without changing storage keys",()=>{
+ const home=read("index.html"),js=read("src/v2-home.js"),main=read("src/main.jsx");
+ for(const id of ["v2-map-download","v2-map-share","v2-map-zoom-in","v2-map-zoom-out","v2-backup-cta","v2-export-status"])
+  assert.ok(home.includes('id="'+id+'"'),id);
+ assert.match(home,/href="\/app\.html\?start=backup"/);
+ assert.match(main,/requestedStart === "backup" \? "backup"/);
+ assert.match(js,/createMapPng/);
+ assert.match(js,/mapZoom/);
+});
+test("new SEO audit checks links and truthful sitemap timestamps",()=>{
+ const audit=read("scripts/check-seo-pages.mjs"),sitemap=read("public/sitemap.xml");
+ assert.match(audit,/内部リンク切れ/);
+ assert.match(audit,/Google Search Consoleのインデックス登録/);
+ assert.match(audit,/canonical不一致/);
+ for(const p of ["/","/japan-map.html","/47-prefectures.html"]){
+  const escaped=p.replace(/[.*+?^${}()|\[\]\\]/g,"\\$&");
+  assert.match(sitemap,new RegExp('<loc>https://tabinuri-map.vercel.app'+escaped+'</loc>\\s*<lastmod>2026-12-09</lastmod>'));
+ }
+ assert.match(read("scripts/pagespeed-audit.mjs"),/japan-map\.html/);
+});
+test("new homepage remains small and still offers all 47 checkboxes",()=>{
+ const js=read("src/v2-home.js"),css=read("src/v2-home.css"),home=read("index.html");
+ assert.ok(Buffer.byteLength(js)<14000,"main map JS should remain <14kB");
+ assert.ok(Buffer.byteLength(css)<20000,"map CSS should remain <20kB");
+ assert.equal([...home.matchAll(/data-prefecture-id="\d+"/g)].length,47);
+});

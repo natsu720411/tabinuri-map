@@ -4,6 +4,7 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="theme-color" content="#f7f8f2"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
   <title>旅図帳｜行った都道府県を日本地図に記録・塗りつぶし</title>
   <meta name="description" content="行った都道府県を日本地図で塗りつぶして、47都道府県の訪問数と達成率を記録。県名検索・チェックリスト付き。写真や思い出、旅のしおりも保存できる無料の旅図帳。会員登録不要。"/>
   <meta name="robots" content="index,follow,max-image-preview:large"/>
@@ -26,6 +27,20 @@
       if (params.has("shared-trip") || params.has("start") || params.has("from") || params.has("openCopiedPlan") || params.get("utm_source")==="x") {
         location.replace("/app.html" + location.search + location.hash);
       }
+    })();
+  </script>
+  <script>
+    // Use existing GA4 property without exporting private trip notes or shared itineraries.
+    (() => {
+      if (new URLSearchParams(location.search).has("shared-trip")) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function() { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", "G-TLPNKXBB7T");
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=G-TLPNKXBB7T";
+      document.head.appendChild(tag);
     })();
   </script>
   <script type="application/ld+json">
@@ -74,6 +89,11 @@
       <div class="v2-workspace-grid">
         <div class="v2-map-card">
           <div class="v2-map-top"><span class="v2-map-key"><i></i>未訪問 <i class="visited"></i>訪問済み</span><span>沖縄は左上に表示</span></div>
+          <div class="v2-map-controls" role="group" aria-label="地図の表示倍率">
+            <button id="v2-map-zoom-out" type="button" disabled aria-label="日本地図を縮小">− 縮小</button>
+            <span id="v2-map-zoom-status" role="status" aria-live="polite">100%</span>
+            <button id="v2-map-zoom-in" type="button" aria-label="日本地図を拡大">＋ 拡大</button>
+          </div>
           <div id="v2-map-scroll" class="v2-map-scroll" tabindex="0" aria-label="日本地図。スマホでは横にスクロールできます">
             <svg id="v2-map-svg" viewBox="0 0 800 760" role="group" aria-labelledby="v2-map-svg-title v2-map-svg-desc" xmlns="http://www.w3.org/2000/svg">
               <title id="v2-map-svg-title">訪問した都道府県を塗る日本地図</title>
@@ -84,7 +104,11 @@
           </div>
           <div class="v2-map-footer">
             <span>地図が小さくて押しにくいときは県名検索が便利です。</span>
-            <a href="#prefecture-checklist">都道府県一覧へ</a>
+            <div class="v2-map-actions">
+              <button id="v2-map-download" type="button">地図をPNG画像で保存</button>
+              <button id="v2-map-share" type="button">地図を共有</button>
+              <a href="#prefecture-checklist">県名一覧へ</a>
+            </div>
           </div>
         </div>
         <aside class="v2-side-panel" id="prefecture-checklist">
@@ -110,6 +134,11 @@
         </aside>
       </div>
       <p class="v2-save-status" id="v2-save-status" role="status" aria-live="polite">訪問データを読み込んでいます。</p>
+      <p class="v2-export-status" id="v2-export-status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="v2-backup-promo" aria-labelledby="backup-heading">
+      <div><h2 id="backup-heading">旅の思い出を、安心して残す。</h2><p>旅行記録と写真はこの端末のブラウザに保存されます。端末変更前にはJSON形式でバックアップしてください。</p></div>
+      <a href="/app.html?start=backup" id="v2-backup-cta">バックアップを保存する</a>
     </section>
     <section class="v2-after" aria-labelledby="more-title">
       <div class="v2-section-heading"><div><p class="v2-eyebrow">KEEP YOUR STORIES</p><h2 id="more-title">旅の続きは、ここから。</h2></div></div>
@@ -133,7 +162,7 @@
       <p><a href="/japan-map.html">日本地図で行った県を塗りつぶす方法</a> · <a href="/travel-record.html">旅行日記・旅ログ</a> · <a href="/how-to-use.html">詳しい使い方</a></p>
     </section>
   </main>
-  <footer class="v2-footer"><div><a class="v2-brand" href="/">旅図帳</a><p>旅先の記憶を、ひとつずつ。</p></div><nav aria-label="サイト情報"><a href="/about.html">運営者情報</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a><a href="/app.html">従来の記録画面</a></nav></footer>
+  <footer class="v2-footer"><div><a class="v2-brand" href="/">旅図帳</a><p>旅先の記憶を、ひとつずつ。</p></div><nav aria-label="サイト情報"><a href="/about.html">運営者情報</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a><a href="/app.html">従来の記録画面</a><a href="/app.html?start=backup">バックアップ</a></nav></footer>
   <noscript><p class="v2-noscript">このページの日本地図とチェック機能にはJavaScriptが必要です。県名一覧は表示できますが、記録するにはJavaScriptを有効にしてください。</p></noscript>
   <script type="module" src="/src/v2-home.js"></script>
 </body>
