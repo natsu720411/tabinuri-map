@@ -11,6 +11,7 @@ test("static home is indexable and contains exactly 47 accessible prefecture inp
   assert.match(html,/rel="canonical" href="https:\/\/tabinuri-map.vercel.app\/"/);
   assert.match(html,/id="v2-map-svg"/);
   assert.equal([...html.matchAll(/data-prefecture-id="\d+"/g)].length,47);
+  assert.equal([...html.matchAll(/<input type="checkbox"[^>]+disabled/g)].length,0,"fieldset controls editability after loading");
   assert.ok(prefectures.every(p=>html.includes(">"+p.name+"</span>")));
   assert.equal([...html.matchAll(/<h1\b/g)].length,1);
   assert.match(html, /src="\/src\/v2-home\.js"/);
