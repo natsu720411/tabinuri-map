@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {chromium} from "playwright";
 
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true, channel:"chrome"});
 const context=await browser.newContext({viewport:{width:375,height:812},acceptDownloads:true});
 const page=await context.newPage();
 const base="http://127.0.0.1:4173";

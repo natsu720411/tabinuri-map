@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const base = "http://127.0.0.1:4173";
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true, channel:"chrome"});
 const context = await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true,deviceScaleFactor:1});
 const page = await context.newPage();
 const errors=[];
