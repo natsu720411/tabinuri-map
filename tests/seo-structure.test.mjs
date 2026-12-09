@@ -37,8 +37,12 @@ test("homepage and guide pages have unique titles, headings, and self canonicals
 
 test("main page retains React mount and links to human-readable guides", () => {
   const app = read("src/main.jsx");
-  assert.ok(home.includes('id="root"'));
-  assert.ok(home.includes('src="/src/main.jsx"'));
+  const legacyAppPage = read("app.html");
+  assert.ok(home.includes('id="v2-map-svg"'));
+  assert.ok(home.includes('src="/src/v2-home.js"'));
+  assert.ok(legacyAppPage.includes('id="root"'));
+  assert.ok(legacyAppPage.includes('src="/src/main.jsx"'));
+  assert.ok(legacyAppPage.includes('content="noindex, follow"'));
   assert.ok(app.includes('createRoot(document.getElementById("root"))'));
   assert.ok(app.includes('href="/japan-map.html"'));
   assert.ok(app.includes('href="/travel-itinerary.html"'));
