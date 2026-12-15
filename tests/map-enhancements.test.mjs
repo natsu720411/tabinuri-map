@@ -37,7 +37,8 @@ test("new SEO audit checks links and truthful sitemap timestamps",()=>{
  assert.match(audit,/canonical不一致/);
  for(const p of ["/","/japan-map.html","/47-prefectures.html"]){
   const escaped=p.replace(/[.*+?^${}()|\[\]\\]/g,"\\$&");
-  assert.match(sitemap,new RegExp('<loc>https://tabinuri-map.vercel.app'+escaped+'</loc>\\s*<lastmod>2026-12-09</lastmod>'));
+  const changedDate=p==="/japan-map.html"?"2026-12-15":"2026-12-09";
+  assert.match(sitemap,new RegExp('<loc>https://tabinuri-map.vercel.app'+escaped+'</loc>\\s*<lastmod>'+changedDate+'</lastmod>'));
  }
  assert.match(read("scripts/pagespeed-audit.mjs"),/japan-map\.html/);
 });
