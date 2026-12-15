@@ -54,3 +54,17 @@ test("favicon.ico is a real icon file, not a missing asset", () => {
   const icon = readFileSync(path);
   assert.equal(icon.subarray(0, 6).toString("hex"), "000001000100");
 });
+
+test("map guide explains the actual new controls and is distinguishable from the interactive home", () => {
+ const guide=read("public/japan-map.html");
+ const content=guide.slice(guide.indexOf("<main>"),guide.indexOf("<footer>"));
+ for (const step of ["県名検索","＋ 拡大","地図をPNG画像で保存","バックアップ","記録できない"]) {
+   assert.ok(content.includes(step),step);
+ }
+ assert.ok(content.includes('href="/#travel-map"'));
+ assert.ok(content.includes('href="/app.html?start=backup"'));
+ assert.ok(guide.includes('rel="canonical" href="'+base+'/japan-map.html"'));
+ assert.ok(!content.includes("日本地図をチェックする」で訪問県の登録"));
+ assert.equal((guide.match(/<h1\b/g)||[]).length,1);
+ assert.match(sitemap,/<loc>https:\/\/tabinuri-map\.vercel\.app\/japan-map\.html<\/loc>\s*<lastmod>2026-12-15<\/lastmod>/);
+});
