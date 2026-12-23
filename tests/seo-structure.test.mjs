@@ -66,5 +66,5 @@ test("map guide explains the actual new controls and is distinguishable from the
  assert.ok(guide.includes('rel="canonical" href="'+base+'/japan-map.html"'));
  assert.ok(!content.includes("日本地図をチェックする」で訪問県の登録"));
  assert.equal((guide.match(/<h1\b/g)||[]).length,1);
- assert.match(sitemap,/<loc>https:\/\/tabinuri-map\.vercel\.app\/japan-map\.html<\/loc>\s*<lastmod>2026-12-15<\/lastmod>/);
+ assert.match(sitemap,/<loc>https:\/\/tabinuri-map\.vercel\.app\/japan-map\.html<\/loc>\s*<lastmod>2026-12-24<\/lastmod>/);
 });

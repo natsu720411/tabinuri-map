@@ -1,3 +1,4 @@
+import { atlas } from "./atlas.js";
 import prefectures from "./prefectures.json";
 import { readChecklist, saveChecklistVisit, countVisited, STORAGE_KEY, LEGACY_KEY } from "./v2-visit-store.mjs";
 
@@ -42,6 +43,7 @@ let currentRecords = {};
 let isReady = false;
 let filter = "all";
 
+const diagnosis=atlas(prefectures,shapes,toggleVisit);
 for (const prefecture of prefectures) {
   const path = document.createElementNS(svgNS, "path");
   path.setAttribute("d", prefecture.d);
@@ -53,9 +55,9 @@ for (const prefecture of prefectures) {
   const title = document.createElementNS(svgNS, "title");
   title.textContent = prefecture.name;
   path.append(title);
-  path.addEventListener("click", () => toggleVisit(prefecture.id));
+  path.addEventListener("click", () => diagnosis.paint(prefecture.id));
   path.addEventListener("keydown", event => {
-    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleVisit(prefecture.id); }
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); diagnosis.paint(prefecture.id); }
   });
   svg.append(path);
   shapes.set(prefecture.id, path);
@@ -101,9 +103,12 @@ function render(message = "県を選ぶと自動保存されます。") {
   status.textContent = message;
   fields.disabled = false;
   isReady = true;
+  diagnosis.render(currentRecords);
+  document.getElementById("outline").style.display="none";
   renderFilters();
 }
 function disableForSafety(message) {
+  document.getElementById("atlas-controls").disabled=true;
   isReady = false;
   fields.disabled = true;
   for (const path of shapes.values()) path.setAttribute("aria-disabled", "true");
@@ -148,7 +153,7 @@ for (const button of filters) button.addEventListener("click", () => {
   }
   renderFilters();
 });
-window.addEventListener("storage", event => { if (event.key === STORAGE_KEY || event.key === LEGACY_KEY || event.key === null) refresh(); });
+window.addEventListener("storage", event => { if (event.key === "tabinuri.levels.v1" || event.key === STORAGE_KEY || event.key === LEGACY_KEY || event.key === null) refresh(); });
 window.addEventListener("pageshow", () => refresh());
 window.addEventListener("focus", () => refresh());
 refresh();

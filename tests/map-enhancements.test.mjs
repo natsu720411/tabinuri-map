@@ -37,7 +37,7 @@ test("new SEO audit checks links and truthful sitemap timestamps",()=>{
  assert.match(audit,/canonical不一致/);
  for(const p of ["/","/japan-map.html","/47-prefectures.html"]){
   const escaped=p.replace(/[.*+?^${}()|\[\]\\]/g,"\\$&");
-  const changedDate=p==="/japan-map.html"?"2026-12-15":"2026-12-09";
+  const changedDate="2026-12-24";
   assert.match(sitemap,new RegExp('<loc>https://tabinuri-map.vercel.app'+escaped+'</loc>\\s*<lastmod>'+changedDate+'</lastmod>'));
  }
  assert.match(read("scripts/pagespeed-audit.mjs"),/japan-map\.html/);
@@ -47,4 +47,20 @@ test("new homepage remains small and still offers all 47 checkboxes",()=>{
  assert.ok(Buffer.byteLength(js)<14000,"main map JS should remain <14kB");
  assert.ok(Buffer.byteLength(css)<20000,"map CSS should remain <20kB");
  assert.equal([...home.matchAll(/data-prefecture-id="\d+"/g)].length,47);
+});
+
+import { diagnose } from "../src/atlas.mjs";
+test("atlas scores one level per prefecture without inferring journeys",()=>{
+ const places=JSON.parse(read("src/prefectures.json"));
+ const records=Object.fromEntries(places.map(p=>[p.id,{visited:true,memo:"secret"}]));
+ const levels=Object.fromEntries(places.map(p=>[p.id,5]));
+ assert.equal(diagnose(places,records,levels).points,235);
+ assert.equal(diagnose(places,records,{}).points,47);
+ assert.equal(diagnose(places,{},levels).points,0);
+ const sample=diagnose(places,{16:records[16],17:records[17],18:records[18]},{16:4,17:3,18:4});
+ assert.equal(sample.points,11);
+ assert.equal(sample.rate,"6.4");
+ assert.equal(sample.remaining.length,44);
+ assert.equal(JSON.stringify(sample).includes("secret"),false);
+ assert.equal(read("public/japan-outline.svg").match(/<path /g).length,47);
 });

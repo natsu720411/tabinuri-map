@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="theme-color" content="#f7f8f2"/>
   <meta name="mobile-web-app-capable" content="yes"/>
-  <title>旅図帳｜行った都道府県を日本地図に記録・塗りつぶし</title>
+  <title>行った都道府県を日本地図に塗りつぶし・全国制覇診断｜旅図帳</title>
   <meta name="description" content="行った都道府県を日本地図で塗りつぶして、47都道府県の訪問数と達成率を記録。県名検索・チェックリスト付き。写真や思い出、旅のしおりも保存できる無料の旅図帳。会員登録不要。"/>
   <meta name="robots" content="index,follow,max-image-preview:large"/>
   <link rel="canonical" href="https://tabinuri-map.vercel.app/"/>
@@ -64,9 +64,9 @@
   <main>
     <section class="v2-hero">
       <div class="v2-hero-copy">
-        <p class="v2-eyebrow">YOUR JAPAN TRAVEL MAP</p>
-        <h1>行った都道府県を、<br/><em>日本地図に残そう。</em></h1>
-        <p class="v2-lead">旅行で行った県をタップして塗りつぶすだけ。47都道府県の訪問記録が、あなたの旅の地図になります。</p>
+        <p class="v2-eyebrow">47 PREFECTURES　/　全国制覇診断</p>
+        <h1>行った都道府県を、<br/><em>塗ってみよう。</em></h1>
+        <p class="v2-lead">あなたは日本を何％制覇した？ 地図をタップして訪問県を記録。通過から居住まで、5色で旅の深さも見えてきます。</p>
         <p class="v2-promise">会員登録不要 · 無料 · この端末に自動保存</p>
         <div class="v2-hero-actions">
           <a class="v2-primary" href="#travel-map">日本地図で記録する <span aria-hidden="true">↓</span></a>
@@ -84,8 +84,24 @@
     <section class="v2-workspace" id="travel-map" aria-labelledby="map-heading">
       <div class="v2-section-heading">
         <div><p class="v2-eyebrow">01 / MAP YOUR MEMORIES</p><h2 id="map-heading">あなたの日本地図</h2></div>
-        <span class="v2-map-help">県を選ぶと訪問済みに切り替わります</span>
+        <span class="v2-map-help">県名一覧でも記録できます</span>
       </div>
+      <fieldset id="atlas-controls" disabled>
+        <legend>全国制覇診断</legend>
+        <div class="score-strip">
+          <div><small id="atlas-rate">訪問県をチェック</small><strong id="atlas-type" aria-live="polite">旅のはじまり</strong></div>
+          <div><small>旅のスコア</small><strong id="atlas-score">— / 235 点</strong></div>
+          <div><button type="button" id="atlas-save">診断画像を保存</button> <button type="button" id="atlas-share">結果を共有</button></div>
+        </div>
+        <p id="atlas-next"></p>
+        <div class="tools"><label>塗り方 <select id="atlas-level"><option value="">通常のチェック</option><option value="0">未訪問</option><option value="1">通過</option><option value="2">立ち寄り</option><option value="3">観光</option><option value="4">宿泊</option><option value="5">居住</option></select></label><div id="atlas-palette"></div></div>
+        <p id="atlas-mode" role="status"></p>
+        <details><summary>点数の決め方・保存と共有について</summary>
+        <p>色を選び、地図をタップ。県名一覧は訪問のオン・オフ専用です。レベル未指定の訪問県は仮に1点。未訪問に戻すと0点で、再訪問にすると前の色に戻ります。点数は県ごとに1つ、合計235点満点です。</p>
+        <p>制覇率は訪問県数÷47。1県で旅の開拓者、15県で地方をつなぐ旅人、30県で全国探索家、47県で全国制覇です。色の設定はこのブラウザ限定で、従来のバックアップ対象外です。</p></details>
+        <p>診断画像には居住した県も色で表示されます。色を伏せる場合は下の「地図をPNG画像で保存」を使用してください。</p>
+        <span id="atlas-info" role="status"></span>
+      </fieldset>
       <div class="v2-workspace-grid">
         <div class="v2-map-card">
           <div class="v2-map-top"><span class="v2-map-key"><i></i>未訪問 <i class="visited"></i>訪問済み</span><span>沖縄は左上に表示</span></div>
@@ -95,9 +111,10 @@
             <button id="v2-map-zoom-in" type="button" aria-label="日本地図を拡大">＋ 拡大</button>
           </div>
           <div id="v2-map-scroll" class="v2-map-scroll" tabindex="0" aria-label="日本地図。スマホでは横にスクロールできます">
-            <svg id="v2-map-svg" viewBox="0 0 800 760" role="group" aria-labelledby="v2-map-svg-title v2-map-svg-desc" xmlns="http://www.w3.org/2000/svg">
+            <svg id="v2-map-svg" viewBox="0 0 920 780" role="group" aria-labelledby="v2-map-svg-title v2-map-svg-desc" xmlns="http://www.w3.org/2000/svg">
               <title id="v2-map-svg-title">訪問した都道府県を塗る日本地図</title>
               <desc id="v2-map-svg-desc">県をクリックするか、下の47都道府県一覧から選択します。タブキーでも地図の県を選べます。</desc>
+              <image id="outline" href="/japan-outline.svg" width="920" height="780"/>
               <path class="v2-inset" d="M50 290h210l35-35V100"/>
               <text class="v2-map-label" x="65" y="105">沖縄</text>
             </svg>
@@ -136,6 +153,9 @@
       <p class="v2-save-status" id="v2-save-status" role="status" aria-live="polite">訪問データを読み込んでいます。</p>
       <p class="v2-export-status" id="v2-export-status" role="status" aria-live="polite"></p>
     </section>
+    <section id="blank-map"><h2>日本地図の白地図を印刷</h2>
+      <p>訪問記録を入れずに印刷できます。旅先で日付や行きたい場所を書き込んでみましょう。</p>
+      <button id="atlas-print" type="button">白地図だけを印刷</button>　<a href="/japan-outline.svg">白地図を開く</a></section>
     <section class="v2-backup-promo" aria-labelledby="backup-heading">
       <div><h2 id="backup-heading">旅の思い出を、安心して残す。</h2><p>旅行記録と写真はこの端末のブラウザに保存されます。端末変更前にはJSON形式でバックアップしてください。</p></div>
       <a href="/app.html?start=backup" id="v2-backup-cta">バックアップを保存する</a>
@@ -158,6 +178,10 @@
       <p>チェック結果は使用中のブラウザ内に保存されます。別端末には自動同期されません。端末変更前には<a href="/app.html">データ管理</a>からバックアップしてください。</p>
     </section>
     <section class="v2-extra" aria-labelledby="feature-guides">
+      <h2>北陸を巡る2泊3日の記録例</h2>
+      <p>1日目は福井の恐竜博物館を訪れて福井泊。2日目は金沢の兼六園に寄り、富山で宿泊。3日目は富岩運河環水公園を散歩して帰宅。福井4点、石川3点、富山4点で合計11点、3県で6.4％です。</p>
+      <p><a href="/47-prefectures.html">全国制覇の数え方</a> · <a href="/travel-map-share.html">画像を共有する前に</a> · <a href="/travel-itinerary.html">旅のしおりの作り方</a></p>
+      <p><a href="/travel-wishlist.html">行きたい場所</a> · <a href="/ai-trip-planner.html">AI旅行計画</a> · <a href="/travel-timeline.html">旅の年表</a></p>
       <h2 id="feature-guides">旅図帳の便利な使い方</h2>
       <p><a href="/japan-map.html">日本地図の詳しい操作手順・画像保存</a> · <a href="/travel-record.html">旅行日記・旅ログ</a> · <a href="/47-prefectures.html">47都道府県の訪問達成率の数え方</a> · <a href="/travel-itinerary.html">旅のしおりの作り方・共有</a> · <a href="/how-to-use.html">詳しい使い方</a></p>
     </section>
@@ -165,5 +189,6 @@
   <footer class="v2-footer"><div><a class="v2-brand" href="/">旅図帳</a><p>旅先の記憶を、ひとつずつ。</p></div><nav aria-label="サイト情報"><a href="/about.html">運営者情報</a><a href="/privacy.html">プライバシー</a><a href="/contact.html">お問い合わせ</a><a href="/app.html">従来の記録画面</a><a href="/app.html?start=backup">バックアップ</a></nav></footer>
   <noscript><p class="v2-noscript">このページの日本地図とチェック機能にはJavaScriptが必要です。県名一覧は表示できますが、記録するにはJavaScriptを有効にしてください。</p></noscript>
   <script type="module" src="/src/v2-home.js"></script>
+<img id="paper-map" src="/japan-outline.svg" alt="印刷用の日本白地図">
 </body>
 </html>
