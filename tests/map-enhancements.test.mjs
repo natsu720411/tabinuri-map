@@ -37,7 +37,7 @@ test("new SEO audit checks links and truthful sitemap timestamps",()=>{
  assert.match(audit,/canonical不一致/);
  for(const p of ["/","/japan-map.html","/47-prefectures.html"]){
   const escaped=p.replace(/[.*+?^${}()|\[\]\\]/g,"\\$&");
-  const changedDate="2026-12-24";
+  const changedDate=p==="/"?"2026-12-28":"2026-12-24";
   assert.match(sitemap,new RegExp('<loc>https://tabinuri-map.vercel.app'+escaped+'</loc>\\s*<lastmod>'+changedDate+'</lastmod>'));
  }
  assert.match(read("scripts/pagespeed-audit.mjs"),/japan-map\.html/);
@@ -47,6 +47,7 @@ test("new homepage remains small and still offers all 47 checkboxes",()=>{
  assert.ok(Buffer.byteLength(js)<14000,"main map JS should remain <14kB");
  assert.ok(Buffer.byteLength(css)<20000,"map CSS should remain <20kB");
  assert.equal([...home.matchAll(/data-prefecture-id="\d+"/g)].length,47);
+ assert.match(home,/<h1>[^]*?日本地図に塗ろう。[^]*?<\/h1>/);
 });
 
 import { diagnose } from "../src/atlas.mjs";
