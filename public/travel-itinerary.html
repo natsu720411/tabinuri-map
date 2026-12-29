@@ -114,7 +114,19 @@
         <p><a class="cta" href="/?start=plan" onclick="gtag('event','seo_cta_click',{source:'travel_itinerary',action:'start_plan'});">旅のしおりを作ってみる</a></p>
 
         <section>
-          <h2>旅のしおりにまとめられる内容</h2>
+          <form id="trip-budget" style="padding:18px;background:#eef6ef;border-radius:16px">
+<h2 id="budget">旅行費用を割り勘する</h2>
+<p>レンタカー代や高速代をまとめて人数で割り、全員共通の1人分の宿泊・食費を足します。端数は1円ずつ分けます。</p>
+<label>人数（人）<input type="number" min="1" max="9999" required value="3"></label>
+<label>グループの共通費（円）<input type="number" min="0" max="999999999" required value="10000"></label>
+<label>各自の費用（円／人）<input type="number" min="0" max="999999999" required value="8000"></label>
+<style>#trip-budget label{display:block;margin:12px 0}#trip-budget input{box-sizing:border-box;width:100%;font:inherit;border:1px solid #658373;border-radius:8px;padding:8px}#trip-budget button{padding:12px;font:inherit}</style>
+<output style="display:block;font-weight:bold;margin:16px 0" aria-live="polite">合計34,000円 ／ 1人が11,334円、残りの2人が11,333円</output>
+<button type="reset">例の金額に戻す</button>
+<p>計算はこの画面だけで行います。しおりに自動保存されないので、金額をメモに転記してください。</p>
+</form><script defer src="/trip-budget.js"></script>
+<p>例えば福井から金沢を経由して富山へ向かうなら、しおりに「集合時刻・車の受取場所・宿の到着予定・共通費の精算担当」を書きます。<a href="/travel-wishlist.html">候補地を絞る</a> → <a href="/#travel-map">訪れた県を地図に残す</a> → <a href="/travel-timeline.html">日付順に振り返る</a>。</p>
+<h2>旅のしおりにまとめられる内容</h2>
           <div class="point-grid">
             <div><strong>旅行の日程</strong><span>出発日・帰宅日と、日ごとのスケジュールをまとめます。</span></div>
             <div><strong>時間と場所</strong><span>観光、食事、移動などの予定を時刻順に整理できます。</span></div>

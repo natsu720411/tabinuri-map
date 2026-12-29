@@ -37,7 +37,7 @@ test("new SEO audit checks links and truthful sitemap timestamps",()=>{
  assert.match(audit,/canonical不一致/);
  for(const p of ["/","/japan-map.html","/47-prefectures.html"]){
   const escaped=p.replace(/[.*+?^${}()|\[\]\\]/g,"\\$&");
-  const changedDate=p==="/"?"2026-12-28":"2026-12-24";
+  const changedDate=p==="/"?"2026-12-30":"2026-12-24";
   assert.match(sitemap,new RegExp('<loc>https://tabinuri-map.vercel.app'+escaped+'</loc>\\s*<lastmod>'+changedDate+'</lastmod>'));
  }
  assert.match(read("scripts/pagespeed-audit.mjs"),/japan-map\.html/);
@@ -64,4 +64,14 @@ test("atlas scores one level per prefecture without inferring journeys",()=>{
  assert.equal(sample.remaining.length,44);
  assert.equal(JSON.stringify(sample).includes("secret"),false);
  assert.equal(read("public/japan-outline.svg").match(/<path /g).length,47);
+});
+
+test("trip calculator divides the exact total and handles invalid input",async()=>{
+ const {runInNewContext}=await import("node:vm");
+ const output={},handlers={},values=[3,10000,8000];
+ const form={querySelector:()=>output,querySelectorAll:()=>values.map(valueAsNumber=>({valueAsNumber})),checkValidity:()=>values[0]>0,addEventListener:(k,f)=>handlers[k]=f};
+ runInNewContext(read("public/trip-budget.js"),{document:{getElementById:()=>form}});
+ assert.match(output.textContent,/34,000円.*11,334円.*11,333円/);
+ values[0]=2;handlers.input();assert.match(output.textContent,/13,000円/);
+ values[0]=0;handlers.input();assert.match(output.textContent,/1人以上/);
 });
